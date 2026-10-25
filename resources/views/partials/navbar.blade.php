@@ -13,6 +13,18 @@
     </ul>
 
     <!-- Right navbar links -->
+    <ul class="navbar-nav ml-auto">
+        @auth
+            <li class="nav-item">
+                <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-danger nav-link px-3" style="border-radius: 4px;">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                    </button>
+                </form>
+            </li>
+        @endauth
+    </ul>
     {{-- <ul class="navbar-nav ml-auto">
         <!-- Navbar Search -->
         <li class="nav-item">
