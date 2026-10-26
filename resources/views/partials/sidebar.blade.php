@@ -37,7 +37,14 @@
                 (object) [
                     'title' => 'Dashboard',
                     'url' => route('dashboard'),
+                    'route' => 'dashboard*',
                     'icon' => 'fas fa-th',
+                ],
+                (object) [
+                    'title' => 'Supplier',
+                    'url' => route('suppliers.index'),
+                    'route' => 'suppliers.*',
+                    'icon' => 'fas fa-truck-loading',
                 ],
             ];
         @endphp
@@ -51,7 +58,7 @@
                 @foreach ($menus as $menu)
                     <li class="nav-item">
                         <a href="{{ $menu->url }}"
-                            class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                            class="nav-link {{ request()->routeIs($menu->route) ? 'active' : '' }}">
                             <i class="nav-icon {{ $menu->icon }}"></i>
                             <p>{{ $menu->title }}</p>
                         </a>
