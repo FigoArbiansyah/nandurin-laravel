@@ -93,7 +93,13 @@ scratch. This page gets rid of all links and provides the needed markup only.
                 confirmButtonColor: '#d33',
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: 'Yoi, Logout',
-                cancelButtonText: 'Batal'
+                cancelButtonText: 'Batal',
+                showClass: {
+                    popup: 'swal2-noanimation'
+                },
+                hideClass: {
+                    popup: ''
+                }
             }).then((result) => {
                 if (result.isConfirmed) {
                     document.getElementById('logout-form').submit();
