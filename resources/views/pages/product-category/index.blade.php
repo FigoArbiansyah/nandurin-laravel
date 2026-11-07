@@ -68,9 +68,11 @@
                                             {{ $category->description ?? '-' }}
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge badge-info px-2 py-1">
-                                                {{ $category->products_count }} Produk
-                                            </span>
+                                            <a href="{{ route('products.index', ['category_id' => $category->id]) }}"
+                                                class="badge badge-info px-2 py-1"
+                                                title="Lihat produk di kategori {{ $category->name }}">
+                                                <i class="fas fa-boxes fa-xs mr-1"></i> {{ $category->products_count }} Produk
+                                            </a>
                                         </td>
                                         <td class="text-center">
                                             <div class="btn-group btn-group-sm">

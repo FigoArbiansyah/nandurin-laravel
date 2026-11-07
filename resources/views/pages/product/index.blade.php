@@ -33,6 +33,16 @@
                                     @endforeach
                                 </select>
                             </div>
+                            <div class="col-md-3 mb-2">
+                                <select name="uom_id" class="form-control form-control-sm" onchange="this.form.submit()">
+                                    <option value="">-- Semua Satuan --</option>
+                                    @foreach ($uoms as $u)
+                                        <option value="{{ $u->id }}" {{ ($uomId ?? '') == $u->id ? 'selected' : '' }}>
+                                            {{ $u->code }} - {{ $u->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
                             <div class="col-md-4 ml-auto mb-2">
                                 <div class="input-group input-group-sm">
                                     <input type="text" name="search" class="form-control"
@@ -41,7 +51,7 @@
                                         <button class="btn btn-default" type="submit">
                                             <i class="fas fa-search"></i>
                                         </button>
-                                        @if (!empty($search) || !empty($categoryId))
+                                        @if (!empty($search) || !empty($categoryId) || !empty($uomId))
                                             <a href="{{ route('products.index') }}" class="btn btn-outline-secondary"
                                                 title="Reset Filter">
                                                 <i class="fas fa-times"></i>

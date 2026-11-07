@@ -70,9 +70,11 @@
                                             {{ $uom->name }}
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge badge-info px-2 py-1">
-                                                {{ $uom->products_count }} Produk
-                                            </span>
+                                            <a href="{{ route('products.index', ['uom_id' => $uom->id]) }}"
+                                                class="badge badge-info px-2 py-1"
+                                                title="Lihat produk dengan satuan {{ $uom->code }}">
+                                                <i class="fas fa-boxes fa-xs mr-1"></i> {{ $uom->products_count }} Produk
+                                            </a>
                                         </td>
                                         <td class="text-center">
                                             <div class="btn-group btn-group-sm">

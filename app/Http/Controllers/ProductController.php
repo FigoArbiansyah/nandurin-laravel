@@ -17,8 +17,10 @@ class ProductController extends Controller
     {
         $search = $request->query('search');
         $categoryId = $request->query('category_id');
+        $uomId = $request->query('uom_id');
 
         $categories = ProductCategory::orderBy('name')->get();
+        $uoms = UnitOfMeasure::orderBy('name')->get();
 
         $products = Product::query()
             ->with(['category', 'uom'])
@@ -38,11 +40,14 @@ class ProductController extends Controller
             ->when($categoryId, function ($query, $categoryId) {
                 $query->where('category_id', $categoryId);
             })
+            ->when($uomId, function ($query, $uomId) {
+                $query->where('uom_id', $uomId);
+            })
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
 
-        return view('pages.product.index', compact('products', 'categories', 'search', 'categoryId'));
+        return view('pages.product.index', compact('products', 'categories', 'uoms', 'search', 'categoryId', 'uomId'));
     }
 
     /**
