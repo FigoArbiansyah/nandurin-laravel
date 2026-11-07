@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Detail Stok Masuk ' . $stockIn->doc_no)
+@section('title', 'Detail Stok Masuk')
 
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('stock-ins.index') }}">Stok Masuk</a></li>
@@ -10,85 +10,64 @@
 @section('content')
     <div class="row">
         <div class="col-12">
-            <!-- Invoice Style Card -->
             <div class="invoice p-3 mb-3">
-                <!-- Title Row -->
-                <div class="row mb-3">
+                <div class="row">
                     <div class="col-12">
                         <h4>
-                            <i class="fas fa-boxes text-success mr-2"></i> Bukti Penerimaan Barang (Stok Masuk)
-                            <small class="float-right text-muted">Tanggal: {{ $stockIn->date->format('d/m/Y') }}</small>
+                            <i class="fas fa-arrow-circle-down text-success mr-1"></i> Bukti Penerimaan Barang
+                            <small class="float-right">Tanggal: {{ $stockIn->date->format('d/m/Y') }}</small>
                         </h4>
                     </div>
                 </div>
 
-                <!-- Info Row -->
-                <div class="row invoice-info mb-4">
+                <div class="row invoice-info mt-3">
                     <div class="col-sm-4 invoice-col">
-                        <strong>Diterima Dari Supplier:</strong>
-                        <address class="mb-0">
+                        Dari supplier
+                        <address>
                             <strong>{{ $stockIn->supplier?->name }}</strong><br>
-                            Telepon: {{ $stockIn->supplier?->phone ?? '-' }}<br>
-                            Alamat: {{ $stockIn->supplier?->address ?? '-' }}
+                            {{ $stockIn->supplier?->address ?? '-' }}<br>
+                            Telp: {{ $stockIn->supplier?->phone ?? '-' }}
                         </address>
                     </div>
-
                     <div class="col-sm-4 invoice-col">
-                        <strong>Petugas Penerima:</strong>
-                        <address class="mb-0">
+                        Dicatat oleh
+                        <address>
                             <strong>{{ $stockIn->user?->name }}</strong><br>
-                            Email: {{ $stockIn->user?->email }}<br>
-                            Waktu Catat: {{ $stockIn->created_at->format('d/m/Y H:i') }} WIB
+                            {{ $stockIn->user?->email }}<br>
+                            {{ $stockIn->created_at->format('d/m/Y H:i') }}
                         </address>
                     </div>
-
                     <div class="col-sm-4 invoice-col">
                         <b>No. Dokumen:</b> {{ $stockIn->doc_no }}<br>
-                        <b>Total Item:</b> {{ $stockIn->details->count() }} jenis barang<br>
-                        <b>Catatan:</b> {{ $stockIn->notes ?? '-' }}
+                        <b>Jenis barang:</b> {{ $stockIn->details->count() }}<br>
+                        <b>Total qty:</b> {{ number_format($stockIn->details->sum('qty'), 2, ',', '.') }}
                     </div>
                 </div>
 
-                <!-- Table Row -->
-                <div class="row">
+                <div class="row mt-3">
                     <div class="col-12 table-responsive">
-                        <table class="table table-striped table-bordered">
-                            <thead class="thead-light">
-                                <tr class="text-center">
-                                    <th style="width: 50px;">No</th>
-                                    <th style="width: 140px;">SKU</th>
-                                    <th>Nama Produk</th>
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;">#</th>
+                                    <th>SKU</th>
+                                    <th>Produk</th>
                                     <th>Kategori</th>
-                                    <th style="width: 150px;">Jumlah Diterima</th>
-                                    <th style="width: 100px;">Satuan</th>
-                                    <th style="width: 160px;">Tgl Kedaluwarsa</th>
+                                    <th class="text-right">Qty</th>
+                                    <th>Satuan</th>
+                                    <th>Kedaluwarsa</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($stockIn->details as $index => $detail)
+                                @foreach ($stockIn->details as $i => $detail)
                                     <tr>
-                                        <td class="text-center">{{ $index + 1 }}</td>
-                                        <td>
-                                            <span class="badge badge-light border text-monospace">
-                                                {{ $detail->product?->sku }}
-                                            </span>
-                                        </td>
-                                        <td class="font-weight-bold">{{ $detail->product?->name }}</td>
-                                        <td>
-                                            <span class="badge badge-info">{{ $detail->product?->category?->name ?? '-' }}</span>
-                                        </td>
-                                        <td class="text-right font-weight-bold text-success">
-                                            +{{ number_format($detail->qty, 2, ',', '.') }}
-                                        </td>
-                                        <td class="text-center">{{ $detail->product?->uom?->code ?? '-' }}</td>
-                                        <td class="text-center">
-                                            @if ($detail->expiry_date)
-                                                <i class="far fa-calendar-alt mr-1 text-muted"></i>
-                                                {{ $detail->expiry_date->format('d/m/Y') }}
-                                            @else
-                                                <span class="text-muted font-italic">- Tidak ada -</span>
-                                            @endif
-                                        </td>
+                                        <td>{{ $i + 1 }}</td>
+                                        <td>{{ $detail->product?->sku }}</td>
+                                        <td>{{ $detail->product?->name }}</td>
+                                        <td>{{ $detail->product?->category?->name ?? '-' }}</td>
+                                        <td class="text-right">{{ number_format($detail->qty, 2, ',', '.') }}</td>
+                                        <td>{{ $detail->product?->uom?->code ?? '-' }}</td>
+                                        <td>{{ $detail->expiry_date?->format('d/m/Y') ?? '-' }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -96,17 +75,33 @@
                     </div>
                 </div>
 
-                <!-- Button Row -->
-                <div class="row no-print mt-3">
-                    <div class="col-12 d-flex justify-content-between">
-                        <a href="{{ route('stock-ins.index') }}" class="btn btn-outline-secondary">
-                            <i class="fas fa-arrow-left mr-1"></i> Kembali ke Daftar
-                        </a>
-                        <div>
-                            <button type="button" class="btn btn-default" onclick="window.print()">
-                                <i class="fas fa-print mr-1"></i> Cetak Dokumen
-                            </button>
+                @if ($stockIn->notes)
+                    <div class="row">
+                        <div class="col-12">
+                            <p class="lead mb-1">Catatan</p>
+                            <p class="text-muted well well-sm shadow-none">{{ $stockIn->notes }}</p>
                         </div>
+                    </div>
+                @endif
+
+                <div class="row no-print mt-2">
+                    <div class="col-12">
+                        <a href="{{ route('stock-ins.index') }}" class="btn btn-default">
+                            <i class="fas fa-arrow-left mr-1"></i> Kembali
+                        </a>
+                        <button type="button" class="btn btn-danger float-right" style="margin-right: 5px;"
+                            onclick="deleteStockIn({{ $stockIn->id }}, '{{ addslashes($stockIn->doc_no) }}')">
+                            <i class="fas fa-trash mr-1"></i> Hapus
+                        </button>
+                        <button type="button" class="btn btn-default float-right" style="margin-right: 5px;"
+                            onclick="window.print()">
+                            <i class="fas fa-print mr-1"></i> Cetak
+                        </button>
+                        <form id="delete-form-{{ $stockIn->id }}" action="{{ route('stock-ins.destroy', $stockIn) }}"
+                            method="POST" style="display: none;">
+                            @csrf
+                            @method('DELETE')
+                        </form>
                     </div>
                 </div>
             </div>
@@ -114,3 +109,25 @@
     </div>
 @endsection
 
+@push('scripts')
+    <script>
+        function deleteStockIn(id, docNo) {
+            Swal.fire({
+                title: 'Hapus Transaksi?',
+                text: `Transaksi "${docNo}" akan dihapus dan stok yang masuk akan dikurangi kembali.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Hapus!',
+                cancelButtonText: 'Batal',
+                showClass: { popup: 'swal2-noanimation' },
+                hideClass: { popup: '' }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById(`delete-form-${id}`).submit();
+                }
+            });
+        }
+    </script>
+@endpush

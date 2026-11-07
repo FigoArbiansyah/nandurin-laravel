@@ -7,167 +7,189 @@
 @endsection
 
 @section('content')
+    {{-- Ringkasan --}}
     <div class="row">
-        <div class="col-lg-3 col-6">
-            <div class="small-box bg-info">
-                <div class="inner">
-                    <h3>{{ \App\Models\Supplier::count() }}</h3>
-                    <p>Total Suppliers</p>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-info elevation-1"><i class="fas fa-boxes"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Produk</span>
+                    <span class="info-box-number">{{ number_format($totalProducts) }}</span>
                 </div>
-                <div class="icon">
-                    <i class="fas fa-truck-loading"></i>
-                </div>
-                <a href="{{ route('suppliers.index') }}" class="small-box-footer">
-                    Kelola Supplier <i class="fas fa-arrow-circle-right"></i>
-                </a>
             </div>
         </div>
-        <div class="col-lg-3 col-6">
-            <div class="small-box bg-success">
-                <div class="inner">
-                    <h3>{{ \App\Models\Block::count() }}</h3>
-                    <p>Total Blocks</p>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="info-box">
+                <span class="info-box-icon {{ $totalLowStockCount > 0 ? 'bg-danger' : 'bg-success' }} elevation-1">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Stok Menipis</span>
+                    <span class="info-box-number">{{ number_format($totalLowStockCount) }}</span>
                 </div>
-                <div class="icon">
-                    <i class="fas fa-vector-square"></i>
-                </div>
-                <a href="{{ route('blocks.index') }}" class="small-box-footer">
-                    Kelola Blok <i class="fas fa-arrow-circle-right"></i>
-                </a>
             </div>
         </div>
-        <div class="col-lg-3 col-6">
-            <div class="small-box bg-primary">
-                <div class="inner">
-                    <h3>{{ \App\Models\Product::count() }}</h3>
-                    <p>Total Produk</p>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-success elevation-1"><i class="fas fa-vector-square"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Blok ({{ number_format($totalBlocks) }})</span>
+                    <span class="info-box-number">
+                        {{ number_format($totalAreaHa, 2, ',', '.') }} <small>Ha</small>
+                    </span>
                 </div>
-                <div class="icon">
-                    <i class="fas fa-boxes"></i>
-                </div>
-                <a href="{{ route('products.index') }}" class="small-box-footer">
-                    Kelola Produk <i class="fas fa-arrow-circle-right"></i>
-                </a>
             </div>
         </div>
-        <div class="col-lg-3 col-6">
-            <div class="small-box bg-warning">
-                <div class="inner">
-                    <h3>{{ \App\Models\User::count() }}</h3>
-                    <p>Users</p>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-warning elevation-1"><i class="fas fa-truck-loading"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Supplier</span>
+                    <span class="info-box-number">{{ number_format($totalSuppliers) }}</span>
                 </div>
-                <div class="icon">
-                    <i class="fas fa-users"></i>
-                </div>
-                <a href="#" class="small-box-footer">
-                    Info <i class="fas fa-arrow-circle-right"></i>
-                </a>
             </div>
         </div>
     </div>
 
-    <!-- Quick Stock Transactions Row -->
+    {{-- Peringatan stok --}}
+    @if ($lowStockProducts->isNotEmpty())
+        <div class="card card-danger card-outline">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-exclamation-triangle mr-1"></i> Stok di bawah batas minimum
+                </h3>
+                <div class="card-tools">
+                    <a href="{{ route('products.index') }}" class="btn btn-tool" title="Lihat semua produk">
+                        <i class="fas fa-external-link-alt"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body table-responsive p-0">
+                <table class="table table-hover text-nowrap">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Produk</th>
+                            <th>Kategori</th>
+                            <th class="text-right">Stok</th>
+                            <th class="text-right">Minimum</th>
+                            <th style="width: 100px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($lowStockProducts as $low)
+                            <tr>
+                                <td>{{ $low->sku }}</td>
+                                <td>{{ $low->name }}</td>
+                                <td>{{ $low->category?->name ?? '-' }}</td>
+                                <td class="text-right text-danger font-weight-bold">
+                                    {{ number_format($low->current_stock, 2, ',', '.') }} {{ $low->uom?->code }}
+                                </td>
+                                <td class="text-right text-muted">
+                                    {{ number_format($low->min_stock, 2, ',', '.') }} {{ $low->uom?->code }}
+                                </td>
+                                <td class="text-right">
+                                    <a href="{{ route('stock-ins.create') }}" class="btn btn-xs btn-success">
+                                        <i class="fas fa-plus mr-1"></i> Restock
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
     <div class="row">
-        <div class="col-lg-6 col-12">
-            <div class="card card-outline card-success">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title font-weight-bold">
-                        <i class="fas fa-arrow-circle-down text-success mr-1"></i> Transaksi Stok Masuk Terakhir
-                    </h3>
-                    <div class="card-tools ml-auto">
-                        <a href="{{ route('stock-ins.create') }}" class="btn btn-xs btn-success mr-1">
-                            <i class="fas fa-plus"></i> Tambah
+        {{-- Stok masuk terakhir --}}
+        <div class="col-lg-6">
+            <div class="card card-success card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Stok Masuk Terakhir</h3>
+                    <div class="card-tools">
+                        <a href="{{ route('stock-ins.create') }}" class="btn btn-tool" title="Catat stok masuk">
+                            <i class="fas fa-plus"></i>
                         </a>
-                        <a href="{{ route('stock-ins.index') }}" class="btn btn-xs btn-outline-secondary">
-                            Lihat Semua
+                        <a href="{{ route('stock-ins.index') }}" class="btn btn-tool" title="Lihat semua">
+                            <i class="fas fa-external-link-alt"></i>
                         </a>
                     </div>
                 </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-striped mb-0">
-                            <thead>
+                <div class="card-body table-responsive p-0">
+                    <table class="table table-hover text-nowrap">
+                        <thead>
+                            <tr>
+                                <th>Dokumen</th>
+                                <th>Supplier</th>
+                                <th>Tanggal</th>
+                                <th class="text-right">Qty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($recentStockIns as $in)
                                 <tr>
-                                    <th>No. Dokumen</th>
-                                    <th>Supplier</th>
-                                    <th>Tanggal</th>
-                                    <th class="text-right">Total Qty</th>
+                                    <td><a href="{{ route('stock-ins.show', $in) }}">{{ $in->doc_no }}</a></td>
+                                    <td>{{ $in->supplier?->name ?? '-' }}</td>
+                                    <td>{{ $in->date?->format('d/m/Y') }}</td>
+                                    <td class="text-right text-success">
+                                        +{{ number_format($in->details->sum('qty'), 2, ',', '.') }}
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @forelse (\App\Models\StockIn::with(['supplier', 'details'])->latest('date')->latest('id')->take(5)->get() as $item)
-                                    <tr>
-                                        <td>
-                                            <a href="{{ route('stock-ins.show', $item) }}" class="font-weight-bold">
-                                                {{ $item->doc_no }}
-                                            </a>
-                                        </td>
-                                        <td>{{ $item->supplier?->name ?? '-' }}</td>
-                                        <td>{{ $item->date->format('d/m/Y') }}</td>
-                                        <td class="text-right font-weight-bold text-success">
-                                            +{{ number_format($item->details->sum('qty'), 2, ',', '.') }}
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="4" class="text-center py-3 text-muted">Belum ada transaksi stok masuk.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">Belum ada transaksi.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-6 col-12">
-            <div class="card card-outline card-danger">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title font-weight-bold">
-                        <i class="fas fa-arrow-circle-up text-danger mr-1"></i> Transaksi Stok Keluar Terakhir
-                    </h3>
-                    <div class="card-tools ml-auto">
-                        <a href="{{ route('stock-outs.create') }}" class="btn btn-xs btn-danger mr-1">
-                            <i class="fas fa-plus"></i> Tambah
+        {{-- Stok keluar terakhir --}}
+        <div class="col-lg-6">
+            <div class="card card-danger card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Stok Keluar Terakhir</h3>
+                    <div class="card-tools">
+                        <a href="{{ route('stock-outs.create') }}" class="btn btn-tool" title="Catat stok keluar">
+                            <i class="fas fa-plus"></i>
                         </a>
-                        <a href="{{ route('stock-outs.index') }}" class="btn btn-xs btn-outline-secondary">
-                            Lihat Semua
+                        <a href="{{ route('stock-outs.index') }}" class="btn btn-tool" title="Lihat semua">
+                            <i class="fas fa-external-link-alt"></i>
                         </a>
                     </div>
                 </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-striped mb-0">
-                            <thead>
+                <div class="card-body table-responsive p-0">
+                    <table class="table table-hover text-nowrap">
+                        <thead>
+                            <tr>
+                                <th>Dokumen</th>
+                                <th>Blok</th>
+                                <th>Tujuan</th>
+                                <th class="text-right">Qty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($recentStockOuts as $out)
                                 <tr>
-                                    <th>No. Dokumen</th>
-                                    <th>Blok Tujuan</th>
-                                    <th>Tanggal</th>
-                                    <th class="text-right">Total Qty</th>
+                                    <td><a href="{{ route('stock-outs.show', $out) }}">{{ $out->doc_no }}</a></td>
+                                    <td>{{ $out->block?->name ?? '-' }}</td>
+                                    <td class="text-truncate" style="max-width: 160px;" title="{{ $out->purpose }}">
+                                        {{ $out->purpose }}
+                                    </td>
+                                    <td class="text-right text-danger">
+                                        -{{ number_format($out->details->sum('qty'), 2, ',', '.') }}
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @forelse (\App\Models\StockOut::with(['block', 'details'])->latest('date')->latest('id')->take(5)->get() as $item)
-                                    <tr>
-                                        <td>
-                                            <a href="{{ route('stock-outs.show', $item) }}" class="font-weight-bold">
-                                                {{ $item->doc_no }}
-                                            </a>
-                                        </td>
-                                        <td>{{ $item->block?->name ?? '-' }}</td>
-                                        <td>{{ $item->date->format('d/m/Y') }}</td>
-                                        <td class="text-right font-weight-bold text-danger">
-                                            -{{ number_format($item->details->sum('qty'), 2, ',', '.') }}
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="4" class="text-center py-3 text-muted">Belum ada transaksi stok keluar.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">Belum ada transaksi.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
