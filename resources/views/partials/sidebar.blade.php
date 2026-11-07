@@ -67,6 +67,18 @@
                     'route' => 'products.*',
                     'icon' => 'fas fa-boxes',
                 ],
+                (object) [
+                    'title' => 'Stok Masuk',
+                    'url' => route('stock-ins.index'),
+                    'route' => 'stock-ins.*',
+                    'icon' => 'fas fa-arrow-circle-down text-success',
+                ],
+                (object) [
+                    'title' => 'Stok Keluar',
+                    'url' => route('stock-outs.index'),
+                    'route' => 'stock-outs.*',
+                    'icon' => 'fas fa-arrow-circle-up text-danger',
+                ],
             ];
         @endphp
 

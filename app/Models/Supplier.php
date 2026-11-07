@@ -11,4 +11,9 @@ class Supplier extends Model
         'phone',
         'address',
     ];
+
+    public function stockIns(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StockIn::class);
+    }
 }

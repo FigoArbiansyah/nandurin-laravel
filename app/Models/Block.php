@@ -16,4 +16,9 @@ class Block extends Model
     protected $casts = [
         'area_ha' => 'decimal:2',
     ];
+
+    public function stockOuts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StockOut::class);
+    }
 }

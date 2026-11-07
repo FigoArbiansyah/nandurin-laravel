@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Product;
+use App\Models\StockIn;
+use App\Models\StockInDetail;
+use App\Models\Supplier;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+class StockInController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $search = $request->query('search');
+        $supplierId = $request->query('supplier_id');
+        $startDate = $request->query('start_date');
+        $endDate = $request->query('end_date');
+
+        $suppliers = Supplier::orderBy('name')->get();
+
+        $stockIns = StockIn::query()
+            ->with(['supplier', 'user', 'details.product.uom'])
+            ->withCount('details')
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('doc_no', 'like', "%{$search}%")
+                        ->orWhere('notes', 'like', "%{$search}%")
+                        ->orWhereHas('supplier', function ($sq) use ($search) {
+                            $sq->where('name', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('details.product', function ($pq) use ($search) {
+                            $pq->where('name', 'like', "%{$search}%")
+                                ->orWhere('sku', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->when($supplierId, function ($query, $supplierId) {
+                $query->where('supplier_id', $supplierId);
+            })
+            ->when($startDate, function ($query, $startDate) {
+                $query->whereDate('date', '>=', $startDate);
+            })
+            ->when($endDate, function ($query, $endDate) {
+                $query->whereDate('date', '<=', $endDate);
+            })
+            ->latest('date')
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('pages.stock-in.index', compact('stockIns', 'suppliers', 'search', 'supplierId', 'startDate', 'endDate'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        $suppliers = Supplier::orderBy('name')->get();
+        $products = Product::with(['category', 'uom'])->orderBy('name')->get();
+
+        // Generate nomor dokumen default IN-YYYYMM-XXXX
+        $prefix = 'IN-' . date('Ym') . '-';
+        $lastDoc = StockIn::where('doc_no', 'like', "{$prefix}%")
+            ->orderByDesc('id')
+            ->value('doc_no');
+
+        if ($lastDoc) {
+            $lastNumber = (int) substr($lastDoc, strlen($prefix));
+            $nextNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $nextNumber = '0001';
+        }
+        $defaultDocNo = $prefix . $nextNumber;
+
+        return view('pages.stock-in.create', compact('suppliers', 'products', 'defaultDocNo'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'doc_no' => ['required', 'string', 'max:50', 'unique:stock_ins,doc_no'],
+            'supplier_id' => ['required', 'exists:suppliers,id'],
+            'date' => ['required', 'date'],
+            'notes' => ['nullable', 'string'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.product_id' => ['required', 'exists:products,id'],
+            'items.*.qty' => ['required', 'numeric', 'min:0.01', 'max:99999999.99'],
+            'items.*.expiry_date' => ['nullable', 'date'],
+        ], [
+            'items.required' => 'Minimal masukkan satu barang pada transaksi penerimaan stok.',
+            'items.min' => 'Minimal masukkan satu barang pada transaksi penerimaan stok.',
+            'items.*.product_id.required' => 'Pilih produk untuk setiap baris.',
+            'items.*.qty.required' => 'Jumlah (Qty) wajib diisi.',
+            'items.*.qty.min' => 'Jumlah (Qty) minimal 0.01.',
+        ]);
+
+        DB::transaction(function () use ($validated, $request) {
+            $stockIn = StockIn::create([
+                'doc_no' => $validated['doc_no'],
+                'supplier_id' => $validated['supplier_id'],
+                'user_id' => $request->user()->id,
+                'date' => $validated['date'],
+                'notes' => $validated['notes'] ?? null,
+            ]);
+
+            foreach ($validated['items'] as $item) {
+                StockInDetail::create([
+                    'stock_in_id' => $stockIn->id,
+                    'product_id' => $item['product_id'],
+                    'qty' => $item['qty'],
+                    'expiry_date' => $item['expiry_date'] ?? null,
+                ]);
+
+                // Update current stock produk (+qty)
+                Product::where('id', $item['product_id'])->increment('current_stock', $item['qty']);
+            }
+        });
+
+        return redirect()
+            ->route('stock-ins.index')
+            ->with('success', 'Transaksi Stok Masuk berhasil disimpan dan stok produk telah diperbarui.');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(StockIn $stockIn)
+    {
+        $stockIn->load(['supplier', 'user', 'details.product.uom', 'details.product.category']);
+
+        return view('pages.stock-in.show', compact('stockIn'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(StockIn $stockIn)
+    {
+        return redirect()->route('stock-ins.show', $stockIn);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, StockIn $stockIn)
+    {
+        return redirect()->route('stock-ins.show', $stockIn);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(StockIn $stockIn)
+    {
+        DB::transaction(function () use ($stockIn) {
+            // Rollback stok produk yang telah ditambahkan
+            foreach ($stockIn->details as $detail) {
+                Product::where('id', $detail->product_id)->decrement('current_stock', $detail->qty);
+            }
+
+            // Hapus detail dan header (cascade)
+            $stockIn->delete();
+        });
+
+        return redirect()
+            ->route('stock-ins.index')
+            ->with('success', 'Transaksi Stok Masuk berhasil dibatalkan/dihapus dan mutasi stok telah dikembalikan.');
+    }
+}

@@ -30,4 +30,14 @@ class Product extends Model
     {
         return $this->belongsTo(UnitOfMeasure::class, 'uom_id');
     }
+
+    public function stockInDetails(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StockInDetail::class, 'product_id');
+    }
+
+    public function stockOutDetails(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StockOutDetail::class, 'product_id');
+    }
 }

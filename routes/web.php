@@ -5,6 +5,8 @@ use App\Http\Controllers\BlockController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\StockInController;
+use App\Http\Controllers\StockOutController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UnitOfMeasureController;
 use Illuminate\Support\Facades\Route;
@@ -22,4 +24,6 @@ Route::middleware('auth')->group(function () {
     Route::resource('product-categories', ProductCategoryController::class);
     Route::resource('units-of-measure', UnitOfMeasureController::class);
     Route::resource('products', ProductController::class);
+    Route::resource('stock-ins', StockInController::class);
+    Route::resource('stock-outs', StockOutController::class);
 });

@@ -28,6 +28,8 @@ class DatabaseSeeder extends Seeder
             ProductCategorySeeder::class,
             UnitOfMeasureSeeder::class,
             ProductSeeder::class,
+            StockInSeeder::class,
+            StockOutSeeder::class,
         ]);
     }
 }
