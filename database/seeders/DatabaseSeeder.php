@@ -25,6 +25,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SupplierSeeder::class,
             BlockSeeder::class,
+            ProductCategorySeeder::class,
+            UnitOfMeasureSeeder::class,
+            ProductSeeder::class,
         ]);
     }
 }

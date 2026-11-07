@@ -1,6 +1,6 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
-    <a href="index3.html" class="brand-link">
+    <a href="{{ route('dashboard') }}" class="brand-link">
         <img src="{{ asset('icon.png') }}" alt="Nandurin Logo" class="brand-image" style="opacity: .8">
         <span class="brand-text font-weight-light">Nandurin 1.0</span>
     </a>
@@ -10,9 +10,6 @@
         <!-- Sidebar user panel (optional) -->
         @auth
             <div class="user-panel mt-3 pb-3 d-flex">
-                {{-- <div class="image">
-                <img src="dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
-            </div> --}}
                 <div class="info">
                     <a href="#" class="d-block">{{ auth()->user()->name }}</a>
                 </div>
@@ -52,6 +49,24 @@
                     'route' => 'blocks.*',
                     'icon' => 'fas fa-vector-square',
                 ],
+                (object) [
+                    'title' => 'Kategori Produk',
+                    'url' => route('product-categories.index'),
+                    'route' => 'product-categories.*',
+                    'icon' => 'fas fa-tags',
+                ],
+                (object) [
+                    'title' => 'Satuan (UOM)',
+                    'url' => route('units-of-measure.index'),
+                    'route' => 'units-of-measure.*',
+                    'icon' => 'fas fa-balance-scale',
+                ],
+                (object) [
+                    'title' => 'Produk',
+                    'url' => route('products.index'),
+                    'route' => 'products.*',
+                    'icon' => 'fas fa-boxes',
+                ],
             ];
         @endphp
 
@@ -59,8 +74,6 @@
         <nav class="mt-2">
             <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu"
                 data-accordion="false">
-                <!-- Add icons to the links using the .nav-icon class
-               with font-awesome or any other icon font library -->
                 @foreach ($menus as $menu)
                     <li class="nav-item">
                         <a href="{{ $menu->url }}"
