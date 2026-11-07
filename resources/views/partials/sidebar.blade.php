@@ -46,6 +46,12 @@
                     'route' => 'suppliers.*',
                     'icon' => 'fas fa-truck-loading',
                 ],
+                (object) [
+                    'title' => 'Block',
+                    'url' => route('blocks.index'),
+                    'route' => 'blocks.*',
+                    'icon' => 'fas fa-vector-square',
+                ],
             ];
         @endphp
 
