@@ -103,10 +103,11 @@
                     <table class="w-full text-left text-sm" id="table-items">
                         <thead>
                             <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider rounded-xl">
-                                <th class="py-3 px-3 rounded-l-xl" style="min-width: 220px;">Produk</th>
-                                <th class="py-3 px-3" style="width: 140px;">Kuantitas</th>
-                                <th class="py-3 px-3" style="width: 170px;">Harga Beli Satuan</th>
-                                <th class="py-3 px-3 text-right" style="width: 150px;">Subtotal</th>
+                                <th class="py-3 px-3 rounded-l-xl" style="min-width: 200px;">Produk</th>
+                                <th class="py-3 px-3" style="width: 115px;">Satuan</th>
+                                <th class="py-3 px-3" style="width: 125px;">Kuantitas</th>
+                                <th class="py-3 px-3" style="width: 165px;">Harga Beli Satuan</th>
+                                <th class="py-3 px-3 text-right" style="width: 140px;">Subtotal</th>
                                 <th class="py-3 px-3" style="width: 130px;">Kedaluwarsa</th>
                                 <th class="py-3 px-2 rounded-r-xl" style="width: 40px;"></th>
                             </tr>
@@ -114,7 +115,7 @@
                         <tbody class="divide-y divide-slate-100"></tbody>
                         <tfoot>
                             <tr class="border-t-2 border-slate-100 font-extrabold text-slate-900">
-                                <td class="py-4 px-3 text-right text-xs uppercase tracking-wider text-slate-500">Total Kuantitas:</td>
+                                <td colspan="2" class="py-4 px-3 text-right text-xs uppercase tracking-wider text-slate-500">Total Kuantitas:</td>
                                 <td class="py-4 px-3 text-slate-900" id="total-qty">0,00</td>
                                 <td class="py-4 px-3 text-right text-xs uppercase tracking-wider text-slate-500">Total Nilai Faktur:</td>
                                 <td class="py-4 px-3 text-right text-base font-extrabold text-emerald-600" id="total-amount">Rp 0</td>
@@ -152,14 +153,26 @@
     const fmt = n => Number(n).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtRp = n => 'Rp ' + Number(n).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
+    function findProduct(productId) {
+        return products.find(p => String(p.id) === String(productId)) || null;
+    }
+
     function productOptions(selectedId) {
         let html = '<option value="">Pilih Produk</option>';
         products.forEach(p => {
-            const uom = p.uom ? p.uom.code : '';
-            const lastPrice = p.last_purchase_price || p.cost_price || 0;
-            html += `<option value="${p.id}" data-uom="${uom}" data-last-price="${lastPrice}" ${p.id == selectedId ? 'selected' : ''}>[${p.sku}] ${p.name}</option>`;
+            html += `<option value="${p.id}" ${p.id == selectedId ? 'selected' : ''}>[${p.sku}] ${p.name}</option>`;
         });
         return html;
+    }
+
+    function uomOptions(product, selectedUomId) {
+        if (!product || !product.available_uoms || !product.available_uoms.length) {
+            return '<option value="">-</option>';
+        }
+        const targetId = selectedUomId || product.uom_id;
+        return product.available_uoms.map(u =>
+            `<option value="${u.id}" data-factor="${u.factor}" data-code="${u.code}" data-base="${u.is_base ? 1 : 0}" ${String(u.id) === String(targetId) ? 'selected' : ''}>${u.code}${u.is_base ? ' (Dasar)' : ''}</option>`
+        ).join('');
     }
 
     function addRow(item = {}) {
@@ -172,11 +185,14 @@
                     </select>
                 </td>
                 <td class="py-2.5 px-3">
-                    <div class="relative flex items-center">
-                        <input type="number" step="0.01" min="0.01" name="items[${i}][qty]"
-                            class="w-full pl-3 pr-10 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 text-right input-qty" value="${item.qty ?? ''}" placeholder="0" required>
-                        <span class="absolute right-3 text-[10px] font-bold text-slate-400 uom-label">-</span>
-                    </div>
+                    <select name="items[${i}][uom_id]" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 select-uom" required>
+                        <option value="">-</option>
+                    </select>
+                </td>
+                <td class="py-2.5 px-3">
+                    <input type="number" step="0.01" min="0.01" name="items[${i}][qty]"
+                        class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 text-right input-qty" value="${item.qty ?? ''}" placeholder="0" required>
+                    <span class="text-[10px] text-slate-500 font-semibold base-qty-hint hidden block mt-1 text-right"></span>
                 </td>
                 <td class="py-2.5 px-3">
                     <div class="relative flex items-center">
@@ -199,20 +215,40 @@
             </tr>
         `);
         $('#table-items tbody').append(row);
+
+        const product = findProduct(item.product_id);
+        if (product) {
+            row.find('.select-uom').html(uomOptions(product, item.uom_id));
+        }
+
+        if (item.unit_price !== undefined && item.unit_price !== null && item.unit_price !== '') {
+            row.find('.input-price').data('user-edited', true);
+        }
+
         syncRow(row, false);
     }
 
     function syncRow(row, autoPrice = true) {
-        const opt = row.find('.select-product option:selected');
-        const uom = opt.data('uom') || '-';
-        row.find('.uom-label').text(uom);
+        const product = findProduct(row.find('.select-product').val());
+        const uomOpt = row.find('.select-uom option:selected');
+        const factor = parseFloat(uomOpt.data('factor')) || 1;
+        const isBase = String(uomOpt.data('base')) === '1';
+        const baseCode = product && product.uom ? product.uom.code : '';
 
         const priceInput = row.find('.input-price');
-        if (autoPrice && opt.val() && (!priceInput.val() || parseFloat(priceInput.val()) === 0)) {
-            priceInput.val(opt.data('last-price') || '');
+        if (autoPrice && product && !priceInput.data('user-edited')) {
+            const baseLastPrice = parseFloat(product.last_purchase_price || product.cost_price || 0);
+            priceInput.val(baseLastPrice > 0 ? Math.round(baseLastPrice * factor * 100) / 100 : '');
         }
 
         const qty = parseFloat(row.find('.input-qty').val()) || 0;
+        const hint = row.find('.base-qty-hint');
+        if (product && !isBase && qty > 0) {
+            hint.text(`= ${fmt(qty * factor)} ${baseCode}`).removeClass('hidden');
+        } else {
+            hint.text('').addClass('hidden');
+        }
+
         const price = parseFloat(priceInput.val()) || 0;
         const subtotal = qty * price;
         row.find('.subtotal-cell').text(fmtRp(subtotal));
@@ -246,8 +282,23 @@
         $('#btn-add-item').on('click', () => addRow());
 
         $('#table-items')
-            .on('change', '.select-product', function () { syncRow($(this).closest('tr'), true); })
-            .on('input', '.input-qty, .input-price', function () { syncRow($(this).closest('tr'), false); })
+            .on('change', '.select-product', function () {
+                const row = $(this).closest('tr');
+                const product = findProduct($(this).val());
+                row.find('.select-uom').html(uomOptions(product, null));
+                row.find('.input-price').data('user-edited', false);
+                syncRow(row, true);
+            })
+            .on('change', '.select-uom', function () {
+                syncRow($(this).closest('tr'), true);
+            })
+            .on('input', '.input-price', function () {
+                $(this).data('user-edited', true);
+                syncRow($(this).closest('tr'), false);
+            })
+            .on('input', '.input-qty', function () {
+                syncRow($(this).closest('tr'), false);
+            })
             .on('click', '.btn-remove', function () {
                 if ($('#table-items tbody tr').length <= 1) {
                     showInfoModal('Informasi', 'Minimal harus ada satu barang.');

@@ -111,7 +111,12 @@
                                 </span>
                             </td>
                             <td class="py-3 px-3.5 text-center text-xs font-bold text-slate-600">
-                                {{ $product->uom?->code ?? '-' }}
+                                <span>{{ $product->uom?->code ?? '-' }}</span>
+                                @if ($product->uom_conversions_count > 0)
+                                    <span class="block mt-0.5 text-[10px] font-semibold text-lime-700" title="{{ $product->uomConversions->map(fn ($c) => '1 ' . ($c->uom?->code ?? '') . ' = ' . (float) $c->conversion_factor . ' ' . ($product->uom?->code ?? ''))->implode(', ') }}">
+                                        +{{ $product->uom_conversions_count }} konversi
+                                    </span>
+                                @endif
                             </td>
                             <td class="py-3 px-3.5 text-right font-extrabold {{ $isLowStock ? 'text-rose-600' : 'text-slate-900' }}">
                                 {{ number_format($product->current_stock, 2, ',', '.') }}

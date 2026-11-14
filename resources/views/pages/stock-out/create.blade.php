@@ -112,9 +112,10 @@
                     <table class="w-full text-left text-sm" id="table-items">
                         <thead>
                             <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider rounded-xl">
-                                <th class="py-3 px-3 rounded-l-xl" style="min-width: 220px;">Produk</th>
+                                <th class="py-3 px-3 rounded-l-xl" style="min-width: 200px;">Produk</th>
                                 <th class="py-3 px-3 text-right" style="width: 110px;">Sisa Stok</th>
-                                <th class="py-3 px-3" style="width: 140px;">Qty Keluar</th>
+                                <th class="py-3 px-3" style="width: 115px;">Satuan</th>
+                                <th class="py-3 px-3" style="width: 125px;">Qty Keluar</th>
                                 <th class="py-3 px-3 text-right" style="width: 130px;">HPP Unit</th>
                                 <th class="py-3 px-3 text-right" style="width: 140px;">Subtotal Biaya</th>
                                 <th class="py-3 px-2 rounded-r-xl" style="width: 40px;"></th>
@@ -123,9 +124,9 @@
                         <tbody class="divide-y divide-slate-100"></tbody>
                         <tfoot>
                             <tr class="border-t-2 border-slate-100 font-extrabold text-slate-900">
-                                <td class="py-4 px-3 text-right text-xs uppercase tracking-wider text-slate-500">Total Kuantitas:</td>
+                                <td colspan="3" class="py-4 px-3 text-right text-xs uppercase tracking-wider text-slate-500">Total Kuantitas:</td>
                                 <td class="py-4 px-3 text-slate-900" id="total-qty">0,00</td>
-                                <td colspan="2" class="py-4 px-3 text-right text-xs uppercase tracking-wider text-slate-500">Estimasi Biaya Lahan:</td>
+                                <td class="py-4 px-3 text-right text-xs uppercase tracking-wider text-slate-500">Estimasi Biaya Lahan:</td>
                                 <td class="py-4 px-3 text-right text-base font-extrabold text-rose-600" id="total-cost">Rp 0</td>
                                 <td></td>
                             </tr>
@@ -161,14 +162,26 @@
     const fmt = n => Number(n).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtRp = n => 'Rp ' + Number(n).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
+    function findProduct(productId) {
+        return products.find(p => String(p.id) === String(productId)) || null;
+    }
+
     function productOptions(selectedId) {
         let html = '<option value="">Pilih Produk</option>';
         products.forEach(p => {
-            const uom = p.uom ? p.uom.code : '';
-            const costPrice = p.cost_price || 0;
-            html += `<option value="${p.id}" data-uom="${uom}" data-stock="${p.current_stock}" data-cost="${costPrice}" ${p.id == selectedId ? 'selected' : ''}>[${p.sku}] ${p.name}</option>`;
+            html += `<option value="${p.id}" ${p.id == selectedId ? 'selected' : ''}>[${p.sku}] ${p.name}</option>`;
         });
         return html;
+    }
+
+    function uomOptions(product, selectedUomId) {
+        if (!product || !product.available_uoms || !product.available_uoms.length) {
+            return '<option value="">-</option>';
+        }
+        const targetId = selectedUomId || product.uom_id;
+        return product.available_uoms.map(u =>
+            `<option value="${u.id}" data-factor="${u.factor}" data-code="${u.code}" data-base="${u.is_base ? 1 : 0}" ${String(u.id) === String(targetId) ? 'selected' : ''}>${u.code}${u.is_base ? ' (Dasar)' : ''}</option>`
+        ).join('');
     }
 
     function addRow(item = {}) {
@@ -184,11 +197,14 @@
                     -
                 </td>
                 <td class="py-2.5 px-3">
-                    <div class="relative flex items-center">
-                        <input type="number" step="0.01" min="0.01" name="items[${i}][qty]"
-                            class="w-full pl-3 pr-10 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 text-right input-qty" value="${item.qty ?? ''}" placeholder="0" required>
-                        <span class="absolute right-3 text-[10px] font-bold text-slate-400 uom-label">-</span>
-                    </div>
+                    <select name="items[${i}][uom_id]" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 select-uom" required>
+                        <option value="">-</option>
+                    </select>
+                </td>
+                <td class="py-2.5 px-3">
+                    <input type="number" step="0.01" min="0.01" name="items[${i}][qty]"
+                        class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 text-right input-qty" value="${item.qty ?? ''}" placeholder="0" required>
+                    <span class="text-[10px] text-slate-500 font-semibold base-qty-hint hidden block mt-1 text-right"></span>
                     <span class="text-[10px] text-rose-600 font-bold qty-warning hidden block mt-1"></span>
                 </td>
                 <td class="py-2.5 px-3 text-right text-xs font-semibold text-slate-500 cost-cell">
@@ -205,55 +221,79 @@
             </tr>
         `);
         $('#table-items tbody').append(row);
+
+        const product = findProduct(item.product_id);
+        if (product) {
+            row.find('.select-uom').html(uomOptions(product, item.uom_id));
+        }
+
         syncRow(row);
     }
 
-    function usedByProduct() {
+    function usedBaseByProduct() {
         const used = {};
         $('#table-items tbody tr').each(function () {
             const pid = $(this).find('.select-product').val();
             if (!pid) return;
-            used[pid] = (used[pid] || 0) + (parseFloat($(this).find('.input-qty').val()) || 0);
+            const factor = parseFloat($(this).find('.select-uom option:selected').data('factor')) || 1;
+            const qty = parseFloat($(this).find('.input-qty').val()) || 0;
+            used[pid] = (used[pid] || 0) + (qty * factor);
         });
         return used;
     }
 
     function syncRow(row) {
-        const opt = row.find('.select-product option:selected');
-        const uom = opt.data('uom') || '-';
-        const cost = parseFloat(opt.data('cost')) || 0;
-        const stock = parseFloat(opt.data('stock')) || 0;
+        const product = findProduct(row.find('.select-product').val());
+        const uomOpt = row.find('.select-uom option:selected');
+        const factor = parseFloat(uomOpt.data('factor')) || 1;
+        const baseCode = product && product.uom ? product.uom.code : '';
+        const baseCost = product ? (parseFloat(product.cost_price) || 0) : 0;
+        const stock = product ? (parseFloat(product.current_stock) || 0) : 0;
 
-        row.find('.uom-label').text(uom);
-        row.find('.stock-cell').text(opt.val() ? fmt(stock) : '-');
-        row.find('.cost-cell').text(opt.val() ? fmtRp(cost) : 'Rp 0');
+        row.find('.stock-cell').text(product ? `${fmt(stock)} ${baseCode}` : '-');
+        row.find('.cost-cell').text(product ? fmtRp(baseCost * factor) : 'Rp 0');
 
         validateAll();
     }
 
     function validateAll() {
-        const used = usedByProduct();
+        const used = usedBaseByProduct();
         let totalQty = 0;
         let totalCost = 0;
         let hasError = false;
 
         $('#table-items tbody tr').each(function () {
             const row = $(this);
-            const opt = row.find('.select-product option:selected');
-            const qty = parseFloat(row.find('.input-qty').val()) || 0;
-            const cost = parseFloat(opt.data('cost')) || 0;
-            const subtotal = qty * cost;
+            const product = findProduct(row.find('.select-product').val());
+            const uomOpt = row.find('.select-uom option:selected');
+            const factor = parseFloat(uomOpt.data('factor')) || 1;
+            const isBase = String(uomOpt.data('base')) === '1';
+            const baseCode = product && product.uom ? product.uom.code : '';
 
+            const qty = parseFloat(row.find('.input-qty').val()) || 0;
+            const baseQty = qty * factor;
+            const baseCost = product ? (parseFloat(product.cost_price) || 0) : 0;
+            const subtotal = baseQty * baseCost;
+
+            row.find('.cost-cell').text(product ? fmtRp(baseCost * factor) : 'Rp 0');
             row.find('.subtotal-cost-cell').text(fmtRp(subtotal));
+
+            const hint = row.find('.base-qty-hint');
+            if (product && !isBase && qty > 0) {
+                hint.text(`= ${fmt(baseQty)} ${baseCode}`).removeClass('hidden');
+            } else {
+                hint.text('').addClass('hidden');
+            }
 
             const warning = row.find('.qty-warning');
             totalQty += qty;
             totalCost += subtotal;
 
-            const over = opt.val() && used[opt.val()] > parseFloat(opt.data('stock'));
+            const stock = product ? (parseFloat(product.current_stock) || 0) : 0;
+            const over = product && used[product.id] > (stock + 0.0001);
             row.find('.input-qty').toggleClass('border-rose-400 bg-rose-50/30', !!over);
             warning.toggleClass('hidden', !over)
-                .text(over ? `Melebihi stok (${fmt(opt.data('stock'))})` : '');
+                .text(over ? `Melebihi stok (${fmt(stock)} ${baseCode})` : '');
             if (over) hasError = true;
         });
 
@@ -269,7 +309,15 @@
         $('#btn-add-item').on('click', () => addRow());
 
         $('#table-items')
-            .on('change', '.select-product', function () { syncRow($(this).closest('tr')); })
+            .on('change', '.select-product', function () {
+                const row = $(this).closest('tr');
+                const product = findProduct($(this).val());
+                row.find('.select-uom').html(uomOptions(product, null));
+                syncRow(row);
+            })
+            .on('change', '.select-uom', function () {
+                syncRow($(this).closest('tr'));
+            })
             .on('input', '.input-qty', validateAll)
             .on('click', '.btn-remove', function () {
                 if ($('#table-items tbody tr').length <= 1) {

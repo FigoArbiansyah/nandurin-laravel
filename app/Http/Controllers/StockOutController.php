@@ -25,7 +25,7 @@ class StockOutController extends Controller
         $blocks = Block::orderBy('name')->get();
 
         $stockOuts = StockOut::query()
-            ->with(['block', 'user', 'details.product.uom'])
+            ->with(['block', 'user', 'details.product.uom', 'details.uom'])
             ->withCount('details')
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
@@ -65,10 +65,14 @@ class StockOutController extends Controller
     public function create()
     {
         $blocks = Block::orderBy('name')->get();
-        $products = Product::with(['category', 'uom'])->orderBy('name')->get();
+        $products = Product::with(['category', 'uom', 'uomConversions.uom'])
+            ->orderBy('name')
+            ->get()
+            ->each
+            ->append('available_uoms');
 
         // Generate nomor dokumen default OUT-YYYYMM-XXXX
-        $prefix = 'OUT-' . date('Ym') . '-';
+        $prefix = 'OUT-'.date('Ym').'-';
         $lastDoc = StockOut::where('doc_no', 'like', "{$prefix}%")
             ->orderByDesc('id')
             ->value('doc_no');
@@ -79,7 +83,7 @@ class StockOutController extends Controller
         } else {
             $nextNumber = '0001';
         }
-        $defaultDocNo = $prefix . $nextNumber;
+        $defaultDocNo = $prefix.$nextNumber;
 
         return view('pages.stock-out.create', compact('blocks', 'products', 'defaultDocNo'));
     }
@@ -97,6 +101,7 @@ class StockOutController extends Controller
             'notes' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'exists:products,id'],
+            'items.*.uom_id' => ['nullable', 'exists:units_of_measure,id'],
             'items.*.qty' => ['required', 'numeric', 'min:0.01', 'max:99999999.99'],
         ], [
             'items.required' => 'Minimal masukkan satu barang pada transaksi pengeluaran stok.',
@@ -106,42 +111,55 @@ class StockOutController extends Controller
             'items.*.qty.min' => 'Jumlah (Qty) minimal 0.01.',
         ]);
 
-        // Validasi stok mencukupi
-        $productTotals = [];
-        foreach ($validated['items'] as $item) {
-            $pid = $item['product_id'];
-            $productTotals[$pid] = ($productTotals[$pid] ?? 0) + (float) $item['qty'];
-        }
-
-        foreach ($productTotals as $productId => $totalQty) {
-            $product = Product::findOrFail($productId);
-            if ((float) $product->current_stock < $totalQty) {
-                throw ValidationException::withMessages([
-                    'items' => ["Stok untuk produk '{$product->name}' tidak mencukupi! Tersedia: {$product->current_stock}, diminta: {$totalQty}."],
-                ]);
-            }
-        }
-
         DB::transaction(function () use ($validated, $request) {
             $totalCost = 0;
             $detailsData = [];
+            $lockedProducts = [];
+            $baseTotalsByProduct = [];
 
             foreach ($validated['items'] as $item) {
-                $product = Product::lockForUpdate()->find($item['product_id']);
+                $productId = (int) $item['product_id'];
+
+                if (! isset($lockedProducts[$productId])) {
+                    $lockedProducts[$productId] = Product::with(['uom', 'uomConversions'])
+                        ->lockForUpdate()
+                        ->findOrFail($productId);
+                }
+
+                $product = $lockedProducts[$productId];
+                $uomId = ! empty($item['uom_id']) ? (int) $item['uom_id'] : (int) $product->uom_id;
+                $factor = $product->resolveConversionFactor($uomId);
+
                 $qty = (float) $item['qty'];
-                $unitCost = (float) $product->cost_price;
-                $subtotalCost = $qty * $unitCost;
+                $baseQty = round($qty * $factor, 4);
+                $baseTotalsByProduct[$productId] = ($baseTotalsByProduct[$productId] ?? 0) + $baseQty;
+
+                $unitCost = round((float) $product->cost_price * $factor, 2);
+                $subtotalCost = round($baseQty * (float) $product->cost_price, 2);
                 $totalCost += $subtotalCost;
 
                 $detailsData[] = [
-                    'product_id' => $product->id,
+                    'product_id' => $productId,
+                    'uom_id' => $uomId,
                     'qty' => $qty,
+                    'conversion_factor' => $factor,
+                    'base_qty' => $baseQty,
                     'unit_cost' => $unitCost,
                     'subtotal_cost' => $subtotalCost,
                 ];
+            }
 
-                // Kurangi stok produk
-                $product->current_stock = (float) $product->current_stock - $qty;
+            // Validasi total pemakaian dalam satuan dasar mencukupi
+            foreach ($baseTotalsByProduct as $productId => $totalBaseQty) {
+                $product = $lockedProducts[$productId];
+                if ((float) $product->current_stock < $totalBaseQty) {
+                    $baseCode = $product->uom?->code ?? '';
+                    throw ValidationException::withMessages([
+                        'items' => ["Stok untuk produk '{$product->name}' tidak mencukupi! Tersedia: {$product->current_stock} {$baseCode}, diminta: {$totalBaseQty} {$baseCode}."],
+                    ]);
+                }
+
+                $product->current_stock = round((float) $product->current_stock - $totalBaseQty, 4);
                 $product->save();
             }
 
@@ -159,7 +177,10 @@ class StockOutController extends Controller
                 StockOutDetail::create([
                     'stock_out_id' => $stockOut->id,
                     'product_id' => $detail['product_id'],
+                    'uom_id' => $detail['uom_id'],
                     'qty' => $detail['qty'],
+                    'conversion_factor' => $detail['conversion_factor'],
+                    'base_qty' => $detail['base_qty'],
                     'unit_cost' => $detail['unit_cost'],
                     'subtotal_cost' => $detail['subtotal_cost'],
                 ]);
@@ -176,7 +197,7 @@ class StockOutController extends Controller
      */
     public function show(StockOut $stockOut)
     {
-        $stockOut->load(['block', 'user', 'details.product.uom', 'details.product.category']);
+        $stockOut->load(['block', 'user', 'details.uom', 'details.product.uom', 'details.product.category']);
 
         return view('pages.stock-out.show', compact('stockOut'));
     }
@@ -203,9 +224,10 @@ class StockOutController extends Controller
     public function destroy(StockOut $stockOut)
     {
         DB::transaction(function () use ($stockOut) {
-            // Kembalikan stok produk yang telah dikeluarkan (+qty)
+            // Kembalikan stok produk dalam satuan dasar (base_qty)
             foreach ($stockOut->details as $detail) {
-                Product::where('id', $detail->product_id)->increment('current_stock', $detail->qty);
+                $rollbackQty = (float) $detail->base_qty > 0 ? (float) $detail->base_qty : (float) $detail->qty;
+                Product::where('id', $detail->product_id)->increment('current_stock', $rollbackQty);
             }
 
             // Hapus detail dan header

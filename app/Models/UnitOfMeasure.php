@@ -18,4 +18,19 @@ class UnitOfMeasure extends Model
     {
         return $this->hasMany(Product::class, 'uom_id');
     }
+
+    public function productUomConversions(): HasMany
+    {
+        return $this->hasMany(ProductUomConversion::class, 'uom_id');
+    }
+
+    public function stockInDetails(): HasMany
+    {
+        return $this->hasMany(StockInDetail::class, 'uom_id');
+    }
+
+    public function stockOutDetails(): HasMany
+    {
+        return $this->hasMany(StockOutDetail::class, 'uom_id');
+    }
 }

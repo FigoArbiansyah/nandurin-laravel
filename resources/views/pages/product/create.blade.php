@@ -68,10 +68,10 @@
                     @enderror
                 </div>
 
-                <!-- Satuan (UOM) -->
+                <!-- Satuan Dasar (Base UOM) -->
                 <div>
                     <label for="uom_id" class="text-xs font-bold text-slate-700 mb-1.5 block">
-                        Satuan Satuan (UOM) <span class="text-rose-500">*</span>
+                        Satuan Dasar (Base UOM) <span class="text-rose-500">*</span>
                     </label>
                     <select name="uom_id" id="uom_id" required
                             class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border @error('uom_id') border-rose-300 bg-rose-50/30 @else border-slate-200 @enderror text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
@@ -94,7 +94,7 @@
                     <label for="current_stock" class="text-xs font-bold text-slate-700 mb-1.5 block">
                         Stok Awal <span class="text-rose-500">*</span>
                     </label>
-                    <input type="number" step="0.01" min="0" name="current_stock" id="current_stock" value="{{ old('current_stock', 0) }}" required
+                    <input type="number" step="0.0001" min="0" name="current_stock" id="current_stock" value="{{ old('current_stock', 0) }}" required
                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border @error('current_stock') border-rose-300 @else border-slate-200 @enderror text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
                     @error('current_stock')
                         <p class="text-xs text-rose-600 mt-1.5 font-medium">{{ $message }}</p>
@@ -130,6 +130,11 @@
                     @enderror
                 </div>
             </div>
+
+            @include('pages.product._uom-conversions', [
+                'uoms' => $uoms,
+                'initialConversions' => [],
+            ])
 
             <!-- Action Buttons -->
             <div class="pt-6 border-t border-slate-100 flex items-center justify-end space-x-3">

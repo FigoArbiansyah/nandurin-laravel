@@ -14,7 +14,9 @@ class UnitOfMeasureSeeder extends Seeder
     {
         $uoms = [
             ['code' => 'KG', 'name' => 'Kilogram'],
+            ['code' => 'GR', 'name' => 'Gram'],
             ['code' => 'LTR', 'name' => 'Liter'],
+            ['code' => 'ML', 'name' => 'Mililiter'],
             ['code' => 'SAK', 'name' => 'Sak / Karung'],
             ['code' => 'BTL', 'name' => 'Botol'],
             ['code' => 'PCS', 'name' => 'Pcs / Buah'],

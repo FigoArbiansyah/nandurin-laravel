@@ -100,10 +100,15 @@ class UnitOfMeasureController extends Controller
      */
     public function destroy(UnitOfMeasure $unitsOfMeasure)
     {
-        if ($unitsOfMeasure->products()->exists()) {
+        if (
+            $unitsOfMeasure->products()->exists()
+            || $unitsOfMeasure->productUomConversions()->exists()
+            || $unitsOfMeasure->stockInDetails()->exists()
+            || $unitsOfMeasure->stockOutDetails()->exists()
+        ) {
             return redirect()
                 ->route('units-of-measure.index')
-                ->with('error', 'Satuan tidak dapat dihapus karena masih digunakan oleh produk.');
+                ->with('error', 'Satuan tidak dapat dihapus karena masih digunakan oleh produk, konversi satuan, atau transaksi.');
         }
 
         $unitsOfMeasure->delete();

@@ -68,19 +68,34 @@
                     @enderror
                 </div>
 
-                <!-- Satuan (UOM) -->
+                <!-- Satuan Dasar (Base UOM) -->
                 <div>
-                    <label for="uom_id" class="text-xs font-bold text-slate-700 mb-1.5 block">
-                        Satuan (UOM) <span class="text-rose-500">*</span>
+                    <label for="{{ $hasStockTransactions ? 'uom_id_display' : 'uom_id' }}" class="text-xs font-bold text-slate-700 mb-1.5 block">
+                        Satuan Dasar (Base UOM) <span class="text-rose-500">*</span>
                     </label>
-                    <select name="uom_id" id="uom_id" required
-                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border @error('uom_id') border-rose-300 bg-rose-50/30 @else border-slate-200 @enderror text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
-                        @foreach ($uoms as $uom)
-                            <option value="{{ $uom->id }}" {{ old('uom_id', $product->uom_id) == $uom->id ? 'selected' : '' }}>
-                                {{ $uom->code }} - {{ $uom->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                    @if ($hasStockTransactions)
+                        <input type="hidden" name="uom_id" id="uom_id" value="{{ $product->uom_id }}">
+                        <select id="uom_id_display" disabled
+                                class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-semibold text-slate-500 cursor-not-allowed">
+                            @foreach ($uoms as $uom)
+                                <option value="{{ $uom->id }}" {{ $product->uom_id == $uom->id ? 'selected' : '' }}>
+                                    {{ $uom->code }} - {{ $uom->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <p class="text-[11px] text-amber-600 mt-1 font-medium">
+                            <i class="fas fa-lock mr-1"></i> Satuan dasar terkunci karena produk sudah memiliki riwayat transaksi stok.
+                        </p>
+                    @else
+                        <select name="uom_id" id="uom_id" required
+                                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border @error('uom_id') border-rose-300 bg-rose-50/30 @else border-slate-200 @enderror text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
+                            @foreach ($uoms as $uom)
+                                <option value="{{ $uom->id }}" {{ old('uom_id', $product->uom_id) == $uom->id ? 'selected' : '' }}>
+                                    {{ $uom->code }} - {{ $uom->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    @endif
                     @error('uom_id')
                         <p class="text-xs text-rose-600 mt-1.5 font-medium">{{ $message }}</p>
                     @enderror
@@ -93,7 +108,7 @@
                     <label for="current_stock" class="text-xs font-bold text-slate-700 mb-1.5 block">
                         Stok Saat Ini <span class="text-rose-500">*</span>
                     </label>
-                    <input type="number" step="0.01" min="0" name="current_stock" id="current_stock" value="{{ old('current_stock', $product->current_stock) }}" required
+                    <input type="number" step="0.0001" min="0" name="current_stock" id="current_stock" value="{{ old('current_stock', $product->current_stock) }}" required
                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border @error('current_stock') border-rose-300 @else border-slate-200 @enderror text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
                     @error('current_stock')
                         <p class="text-xs text-rose-600 mt-1.5 font-medium">{{ $message }}</p>
@@ -129,6 +144,14 @@
                     @enderror
                 </div>
             </div>
+
+            @include('pages.product._uom-conversions', [
+                'uoms' => $uoms,
+                'initialConversions' => $product->uomConversions->map(fn ($c) => [
+                    'uom_id' => $c->uom_id,
+                    'conversion_factor' => rtrim(rtrim((string) $c->conversion_factor, '0'), '.'),
+                ])->all(),
+            ])
 
             <!-- Action Buttons -->
             <div class="pt-6 border-t border-slate-100 flex items-center justify-end space-x-3">

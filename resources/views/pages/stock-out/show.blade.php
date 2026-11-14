@@ -97,7 +97,12 @@
                             <td class="py-3 px-3 font-bold text-slate-900">{{ $detail->product?->name }}</td>
                             <td class="py-3 px-3 text-xs text-slate-500">{{ $detail->product?->category?->name ?? '-' }}</td>
                             <td class="py-3 px-3 text-right font-extrabold text-rose-600">
-                                -{{ number_format($detail->qty, 2, ',', '.') }} {{ $detail->product?->uom?->code }}
+                                -{{ number_format($detail->qty, 2, ',', '.') }} {{ $detail->uom?->code ?? $detail->product?->uom?->code }}
+                                @if ($detail->uom_id && $detail->product?->uom_id && $detail->uom_id !== $detail->product->uom_id)
+                                    <span class="block text-[10px] font-semibold text-slate-400">
+                                        (= {{ number_format($detail->base_qty, 2, ',', '.') }} {{ $detail->product?->uom?->code }})
+                                    </span>
+                                @endif
                             </td>
                             <td class="py-3 px-3 text-right text-xs font-semibold text-slate-600">
                                 Rp {{ number_format($detail->unit_cost, 0, ',', '.') }}
