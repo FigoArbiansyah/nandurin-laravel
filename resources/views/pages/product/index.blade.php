@@ -8,29 +8,29 @@
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Katalog Produk & Saprotan</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Katalog Produk &amp; Saprotan</h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
                 Kelola master pupuk, pestisida, benih, dan sarana produksi perkebunan.
             </p>
         </div>
         <div>
             <a href="{{ route('products.create') }}"
-               class="inline-flex items-center px-5 py-2.5 rounded-full bg-slate-950 text-white text-xs font-bold hover:bg-slate-800 shadow-sm transition-all hover:scale-[1.02]">
+               class="inline-flex items-center px-5 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-bold hover:bg-slate-800 transition-colors">
                 <i class="fas fa-plus mr-2 text-lime-400"></i> Tambah Produk Baru
             </a>
         </div>
     </div>
 
     <!-- Main Table Card -->
-    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] space-y-6">
+    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 space-y-5">
         
         <!-- Filter & Search Toolbar -->
         <form action="{{ route('products.index') }}" method="GET">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
                     <!-- Filter Kategori -->
-                    <select name="category_id" onchange="this.form.submit()"
-                            class="px-4 py-2 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    <select name="category_id" onchange="this.form.submit()" aria-label="Filter berdasarkan kategori"
+                            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900">
                         <option value="">Semua Kategori</option>
                         @foreach ($categories as $cat)
                             <option value="{{ $cat->id }}" {{ ($categoryId ?? '') == $cat->id ? 'selected' : '' }}>
@@ -40,8 +40,8 @@
                     </select>
 
                     <!-- Filter Satuan -->
-                    <select name="uom_id" onchange="this.form.submit()"
-                            class="px-4 py-2 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    <select name="uom_id" onchange="this.form.submit()" aria-label="Filter berdasarkan satuan"
+                            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900">
                         <option value="">Semua Satuan</option>
                         @foreach ($uoms as $u)
                             <option value="{{ $u->id }}" {{ ($uomId ?? '') == $u->id ? 'selected' : '' }}>
@@ -55,12 +55,13 @@
                 <div class="relative w-full md:w-72">
                     <input type="text" name="search" value="{{ $search ?? '' }}"
                            placeholder="Cari SKU, nama produk..."
-                           class="w-full pl-9 pr-8 py-2 rounded-full text-xs font-medium bg-slate-50 text-slate-900 border border-slate-200 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-all">
-                    <span class="absolute left-3.5 top-2.5 text-slate-400 text-xs">
+                           aria-label="Cari produk"
+                           class="w-full pl-9 pr-8 py-2 rounded-xl text-xs font-medium bg-slate-50 text-slate-900 border border-slate-200 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
+                    <span class="absolute left-3 top-2.5 text-slate-400 text-xs">
                         <i class="fas fa-search"></i>
                     </span>
                     @if (!empty($search) || !empty($categoryId) || !empty($uomId))
-                        <a href="{{ route('products.index') }}" class="absolute right-3 top-2 text-slate-400 hover:text-slate-600 text-xs" title="Reset">
+                        <a href="{{ route('products.index') }}" class="absolute right-3 top-2 text-slate-400 hover:text-slate-700 text-xs" title="Reset Filter">
                             <i class="fas fa-times"></i>
                         </a>
                     @endif
@@ -72,18 +73,18 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead>
-                    <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider rounded-2xl">
-                        <th class="py-3 px-4 rounded-l-2xl">No</th>
-                        <th class="py-3 px-4">SKU</th>
-                        <th class="py-3 px-4">Nama Produk</th>
-                        <th class="py-3 px-4">Kategori</th>
-                        <th class="py-3 px-4 text-center">Satuan</th>
-                        <th class="py-3 px-4 text-right">Stok</th>
-                        <th class="py-3 px-4 text-right">HPP (Avg)</th>
-                        <th class="py-3 px-4 text-right">Nilai Stok</th>
-                        <th class="py-3 px-4 text-right">Min.</th>
-                        <th class="py-3 px-4 text-center">Status</th>
-                        <th class="py-3 px-4 text-center rounded-r-2xl">Aksi</th>
+                    <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        <th class="py-3 px-3.5 rounded-l-xl">No</th>
+                        <th class="py-3 px-3.5">SKU</th>
+                        <th class="py-3 px-3.5">Nama Produk</th>
+                        <th class="py-3 px-3.5">Kategori</th>
+                        <th class="py-3 px-3.5 text-center">Satuan</th>
+                        <th class="py-3 px-3.5 text-right">Stok</th>
+                        <th class="py-3 px-3.5 text-right">HPP (Avg)</th>
+                        <th class="py-3 px-3.5 text-right">Nilai Stok</th>
+                        <th class="py-3 px-3.5 text-right">Min.</th>
+                        <th class="py-3 px-3.5 text-center">Status</th>
+                        <th class="py-3 px-3.5 text-center rounded-r-xl">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -92,60 +93,60 @@
                             $isLowStock = (float) $product->current_stock <= (float) $product->min_stock;
                             $inventoryValue = (float) $product->current_stock * (float) $product->cost_price;
                         @endphp
-                        <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-3.5 px-4 text-xs font-semibold text-slate-400">
+                        <tr class="hover:bg-slate-50/70 transition-colors">
+                            <td class="py-3 px-3.5 text-xs font-semibold text-slate-400">
                                 {{ $products->firstItem() + $index }}
                             </td>
-                            <td class="py-3.5 px-4">
-                                <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-slate-100 text-slate-700">
+                            <td class="py-3 px-3.5">
+                                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-100 text-slate-700">
                                     {{ $product->sku }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 font-bold text-slate-900">
+                            <td class="py-3 px-3.5 font-bold text-slate-900">
                                 {{ $product->name }}
                             </td>
-                            <td class="py-3.5 px-4">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-lime-50 text-lime-800 border border-lime-200">
+                            <td class="py-3 px-3.5">
+                                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-lime-50 text-lime-900 border border-lime-200/80">
                                     {{ $product->category?->name ?? '-' }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 text-center text-xs font-bold text-slate-600">
+                            <td class="py-3 px-3.5 text-center text-xs font-bold text-slate-600">
                                 {{ $product->uom?->code ?? '-' }}
                             </td>
-                            <td class="py-3.5 px-4 text-right font-extrabold {{ $isLowStock ? 'text-rose-600' : 'text-slate-900' }}">
+                            <td class="py-3 px-3.5 text-right font-extrabold {{ $isLowStock ? 'text-rose-600' : 'text-slate-900' }}">
                                 {{ number_format($product->current_stock, 2, ',', '.') }}
                             </td>
-                            <td class="py-3.5 px-4 text-right text-xs font-semibold text-slate-500">
+                            <td class="py-3 px-3.5 text-right text-xs font-semibold text-slate-500">
                                 Rp {{ number_format($product->cost_price, 0, ',', '.') }}
                             </td>
-                            <td class="py-3.5 px-4 text-right font-extrabold text-slate-900">
+                            <td class="py-3 px-3.5 text-right font-extrabold text-slate-900">
                                 Rp {{ number_format($inventoryValue, 0, ',', '.') }}
                             </td>
-                            <td class="py-3.5 px-4 text-right text-xs text-slate-400">
+                            <td class="py-3 px-3.5 text-right text-xs text-slate-400">
                                 {{ number_format($product->min_stock, 2, ',', '.') }}
                             </td>
-                            <td class="py-3.5 px-4 text-center">
+                            <td class="py-3 px-3.5 text-center">
                                 @if ($isLowStock)
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 mr-1.5 animate-pulse"></span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-600 mr-1.5"></span>
                                         Menipis
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mr-1.5"></span>
                                         Aman
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4 text-center">
-                                <div class="inline-flex items-center space-x-1.5">
+                            <td class="py-3 px-3.5 text-center">
+                                <div class="inline-flex items-center space-x-1">
                                     <a href="{{ route('products.edit', $product) }}"
-                                       class="p-2 rounded-xl text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors" title="Edit">
+                                       class="p-2 rounded-lg text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors" title="Edit produk" aria-label="Edit {{ $product->name }}">
                                         <i class="fas fa-pencil-alt text-xs"></i>
                                     </a>
                                     <button type="button"
                                             onclick="deleteProduct({{ $product->id }}, '{{ addslashes($product->name) }}')"
-                                            class="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors" title="Hapus">
+                                            class="p-2 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors" title="Hapus produk" aria-label="Hapus {{ $product->name }}">
                                         <i class="fas fa-trash text-xs"></i>
                                     </button>
                                 </div>
@@ -159,9 +160,20 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="11" class="py-12 text-center text-slate-400 text-xs">
-                                <i class="fas fa-box-open text-3xl mb-2 text-slate-300 block"></i>
-                                Belum ada data produk yang terdaftar.
+                            <td colspan="11" class="py-12 text-center">
+                                @if (!empty($search) || !empty($categoryId) || !empty($uomId))
+                                    <p class="text-sm font-bold text-slate-700">Tidak ada produk yang cocok dengan kriteria pencarian.</p>
+                                    <p class="text-xs text-slate-500 mt-1">Ubah kata kunci atau reset filter untuk menampilkan semua item.</p>
+                                    <a href="{{ route('products.index') }}" class="inline-flex items-center mt-4 px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold hover:bg-slate-200">
+                                        Reset Filter
+                                    </a>
+                                @else
+                                    <p class="text-sm font-bold text-slate-700">Belum ada data produk di katalog.</p>
+                                    <p class="text-xs text-slate-500 mt-1">Tambahkan pupuk, pestisida, atau bibit pertama untuk mulai mencatat stok.</p>
+                                    <a href="{{ route('products.create') }}" class="inline-flex items-center mt-4 px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold hover:bg-slate-800">
+                                        Tambah Produk Pertama
+                                    </a>
+                                @endif
                             </td>
                         </tr>
                     @endforelse
@@ -171,7 +183,7 @@
 
         <!-- Pagination -->
         <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <span class="text-xs text-slate-400">
+            <span class="text-xs text-slate-500">
                 Menampilkan {{ $products->firstItem() ?? 0 }} - {{ $products->lastItem() ?? 0 }} dari {{ $products->total() }} produk
             </span>
             <div>
@@ -197,9 +209,9 @@
             confirmButtonText: 'Ya, Hapus',
             cancelButtonText: 'Batal',
             customClass: {
-                popup: 'rounded-3xl border border-slate-100 shadow-2xl p-6',
-                confirmButton: 'rounded-full px-5 py-2.5 font-bold',
-                cancelButton: 'rounded-full px-5 py-2.5 font-bold'
+                popup: 'rounded-2xl border border-slate-200 shadow-2xl p-6',
+                confirmButton: 'rounded-xl px-5 py-2.5 font-bold',
+                cancelButton: 'rounded-xl px-5 py-2.5 font-bold'
             }
         }).then((result) => {
             if (result.isConfirmed) {

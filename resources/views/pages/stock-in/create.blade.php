@@ -12,7 +12,7 @@
             <p class="text-xs text-slate-500 mt-1 font-medium">Input penerimaan faktur pengadaan saprotan dan hitung harga pokok otomatis.</p>
         </div>
         <a href="{{ route('stock-ins.index') }}"
-           class="inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+           class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
             <i class="fas fa-arrow-left mr-1.5"></i> Kembali
         </a>
     </div>
@@ -38,27 +38,27 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             <!-- Left Card: Dokumen Info (4 cols) -->
-            <div class="lg:col-span-4 bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] space-y-5">
+            <div class="lg:col-span-4 bg-white rounded-2xl p-6 border border-slate-200/80 space-y-5">
                 <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider pb-3 border-b border-slate-100 flex items-center">
                     <i class="fas fa-file-invoice text-lime-600 mr-2"></i> Informasi Dokumen
                 </h3>
 
                 <!-- No Dokumen -->
                 <div>
-                    <label for="doc_no" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 block">
+                    <label for="doc_no" class="text-xs font-bold text-slate-700 mb-1.5 block">
                         No. Dokumen <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" name="doc_no" id="doc_no" value="{{ old('doc_no', $defaultDocNo) }}" required
-                           class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-all">
+                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
                 </div>
 
                 <!-- Supplier -->
                 <div>
-                    <label for="supplier_id" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 block">
+                    <label for="supplier_id" class="text-xs font-bold text-slate-700 mb-1.5 block">
                         Mitra Supplier <span class="text-rose-500">*</span>
                     </label>
                     <select name="supplier_id" id="supplier_id" required
-                            class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-all">
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
                         <option value="">Pilih Supplier</option>
                         @foreach ($suppliers as $sup)
                             <option value="{{ $sup->id }}" @selected(old('supplier_id') == $sup->id)>
@@ -70,31 +70,31 @@
 
                 <!-- Tanggal Penerimaan -->
                 <div>
-                    <label for="date" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 block">
+                    <label for="date" class="text-xs font-bold text-slate-700 mb-1.5 block">
                         Tanggal Penerimaan <span class="text-rose-500">*</span>
                     </label>
                     <input type="date" name="date" id="date" value="{{ old('date', date('Y-m-d')) }}" required
-                           class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-all">
+                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
                 </div>
 
                 <!-- Catatan -->
                 <div>
-                    <label for="notes" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 block">
+                    <label for="notes" class="text-xs font-bold text-slate-700 mb-1.5 block">
                         Catatan Penerimaan
                     </label>
                     <textarea name="notes" id="notes" rows="3" placeholder="No. PO / surat jalan, kondisi barang..."
-                              class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-all">{{ old('notes') }}</textarea>
+                              class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">{{ old('notes') }}</textarea>
                 </div>
             </div>
 
             <!-- Right Card: Rincian Barang Diterima (8 cols) -->
-            <div class="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] space-y-6">
+            <div class="lg:col-span-8 bg-white rounded-2xl p-6 border border-slate-200/80 space-y-6">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center">
                         <i class="fas fa-boxes text-lime-600 mr-2"></i> Rincian Barang & Harga Beli
                     </h3>
                     <button type="button" id="btn-add-item"
-                            class="px-4 py-1.5 rounded-full text-xs font-bold bg-slate-950 text-white hover:bg-slate-800 transition-colors shadow-xs">
+                            class="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-950 text-white hover:bg-slate-800 transition-colors shadow-xs">
                         <i class="fas fa-plus mr-1 text-lime-400"></i> Tambah Baris
                     </button>
                 </div>
@@ -127,11 +127,11 @@
                 <!-- Footer Action Buttons -->
                 <div class="pt-6 border-t border-slate-100 flex items-center justify-between">
                     <a href="{{ route('stock-ins.index') }}"
-                       class="px-5 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">
+                       class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">
                         Batal
                     </a>
                     <button type="submit"
-                            class="px-6 py-2.5 rounded-full bg-slate-950 text-white text-xs font-bold hover:bg-slate-800 shadow-sm transition-all hover:scale-[1.02]">
+                            class="px-6 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-bold hover:bg-slate-800 shadow-sm transition-colors">
                         <i class="fas fa-check-circle mr-1.5 text-lime-400"></i> Simpan Transaksi Stok Masuk
                     </button>
                 </div>
@@ -192,7 +192,7 @@
                     <input type="date" name="items[${i}][expiry_date]" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700" value="${item.expiry_date ?? ''}">
                 </td>
                 <td class="py-2.5 px-2 text-center">
-                    <button type="button" class="w-8 h-8 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors btn-remove" title="Hapus">
+                    <button type="button" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors btn-remove" title="Hapus">
                         <i class="fas fa-times text-xs"></i>
                     </button>
                 </td>
@@ -253,7 +253,7 @@
                     Swal.fire({
                         icon: 'info',
                         text: 'Minimal harus ada satu barang.',
-                        customClass: { popup: 'rounded-3xl p-6' }
+                        customClass: { popup: 'rounded-2xl border border-slate-200 p-6' }
                     });
                     return;
                 }

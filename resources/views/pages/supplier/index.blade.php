@@ -15,26 +15,27 @@
         </div>
         <div>
             <a href="{{ route('suppliers.create') }}"
-               class="inline-flex items-center px-5 py-2.5 rounded-full bg-slate-950 text-white text-xs font-bold hover:bg-slate-800 shadow-sm transition-all hover:scale-[1.02]">
+               class="inline-flex items-center px-5 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-bold hover:bg-slate-800 transition-colors">
                 <i class="fas fa-plus mr-2 text-lime-400"></i> Tambah Supplier Baru
             </a>
         </div>
     </div>
 
     <!-- Main Table Card -->
-    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] space-y-6">
+    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 space-y-5">
         
         <!-- Search Toolbar -->
         <form action="{{ route('suppliers.index') }}" method="GET" class="flex justify-end">
             <div class="relative w-full sm:w-72">
                 <input type="text" name="search" value="{{ $search ?? '' }}"
                        placeholder="Cari nama, telp, alamat..."
-                       class="w-full pl-9 pr-8 py-2 rounded-full text-xs font-medium bg-slate-50 text-slate-900 border border-slate-200 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-all">
-                <span class="absolute left-3.5 top-2.5 text-slate-400 text-xs">
+                       aria-label="Cari supplier"
+                       class="w-full pl-9 pr-8 py-2 rounded-xl text-xs font-medium bg-slate-50 text-slate-900 border border-slate-200 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
+                <span class="absolute left-3 top-2.5 text-slate-400 text-xs">
                     <i class="fas fa-search"></i>
                 </span>
                 @if (!empty($search))
-                    <a href="{{ route('suppliers.index') }}" class="absolute right-3 top-2 text-slate-400 hover:text-slate-600 text-xs" title="Reset">
+                    <a href="{{ route('suppliers.index') }}" class="absolute right-3 top-2 text-slate-400 hover:text-slate-700 text-xs" title="Reset Filter">
                         <i class="fas fa-times"></i>
                     </a>
                 @endif
@@ -45,38 +46,38 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead>
-                    <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider rounded-2xl">
-                        <th class="py-3 px-4 rounded-l-2xl">No</th>
-                        <th class="py-3 px-4">Nama Supplier</th>
-                        <th class="py-3 px-4">Kontak / Telepon</th>
-                        <th class="py-3 px-4">Alamat Kantor</th>
-                        <th class="py-3 px-4 text-center rounded-r-2xl">Aksi</th>
+                    <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        <th class="py-3 px-3.5 rounded-l-xl">No</th>
+                        <th class="py-3 px-3.5">Nama Supplier</th>
+                        <th class="py-3 px-3.5">Kontak / Telepon</th>
+                        <th class="py-3 px-3.5">Alamat Kantor</th>
+                        <th class="py-3 px-3.5 text-center rounded-r-xl">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($suppliers as $index => $supplier)
-                        <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-3.5 px-4 text-xs font-semibold text-slate-400">
+                        <tr class="hover:bg-slate-50/70 transition-colors">
+                            <td class="py-3 px-3.5 text-xs font-semibold text-slate-400">
                                 {{ $suppliers->firstItem() + $index }}
                             </td>
-                            <td class="py-3.5 px-4 font-bold text-slate-900">
-                                <i class="fas fa-truck-loading text-lime-600 mr-2"></i> {{ $supplier->name }}
+                            <td class="py-3 px-3.5 font-bold text-slate-900">
+                                {{ $supplier->name }}
                             </td>
-                            <td class="py-3.5 px-4 text-slate-600 font-medium">
-                                <i class="fas fa-phone-alt text-[11px] text-slate-400 mr-1.5"></i> {{ $supplier->phone ?? '-' }}
+                            <td class="py-3 px-3.5 text-slate-600 font-medium text-xs">
+                                {{ $supplier->phone ?? '-' }}
                             </td>
-                            <td class="py-3.5 px-4 text-slate-600 text-xs">
+                            <td class="py-3 px-3.5 text-slate-600 text-xs">
                                 {{ $supplier->address ?? '-' }}
                             </td>
-                            <td class="py-3.5 px-4 text-center">
-                                <div class="inline-flex items-center space-x-1.5">
+                            <td class="py-3 px-3.5 text-center">
+                                <div class="inline-flex items-center space-x-1">
                                     <a href="{{ route('suppliers.edit', $supplier) }}"
-                                       class="p-2 rounded-xl text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors" title="Edit">
+                                       class="p-2 rounded-lg text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors" title="Edit" aria-label="Edit {{ $supplier->name }}">
                                         <i class="fas fa-pencil-alt text-xs"></i>
                                     </a>
                                     <button type="button"
                                             onclick="deleteSupplier({{ $supplier->id }}, '{{ addslashes($supplier->name) }}')"
-                                            class="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors" title="Hapus">
+                                            class="p-2 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors" title="Hapus" aria-label="Hapus {{ $supplier->name }}">
                                         <i class="fas fa-trash text-xs"></i>
                                     </button>
                                 </div>
@@ -90,9 +91,19 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-12 text-center text-slate-400 text-xs">
-                                <i class="fas fa-truck-loading text-3xl mb-2 text-slate-300 block"></i>
-                                Belum ada data mitra supplier.
+                            <td colspan="5" class="py-12 text-center">
+                                @if (!empty($search))
+                                    <p class="text-sm font-bold text-slate-700">Tidak ada supplier yang cocok dengan "{{ $search }}".</p>
+                                    <a href="{{ route('suppliers.index') }}" class="inline-flex items-center mt-4 px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold hover:bg-slate-200">
+                                        Reset Pencarian
+                                    </a>
+                                @else
+                                    <p class="text-sm font-bold text-slate-700">Belum ada data mitra supplier.</p>
+                                    <p class="text-xs text-slate-500 mt-1">Tambahkan supplier untuk mencatat asal pengadaan stok masuk.</p>
+                                    <a href="{{ route('suppliers.create') }}" class="inline-flex items-center mt-4 px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold hover:bg-slate-800">
+                                        Tambah Supplier Pertama
+                                    </a>
+                                @endif
                             </td>
                         </tr>
                     @endforelse
@@ -102,7 +113,7 @@
 
         <!-- Pagination -->
         <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <span class="text-xs text-slate-400">
+            <span class="text-xs text-slate-500">
                 Menampilkan {{ $suppliers->firstItem() ?? 0 }} - {{ $suppliers->lastItem() ?? 0 }} dari {{ $suppliers->total() }} supplier
             </span>
             <div>
@@ -128,9 +139,9 @@
             confirmButtonText: 'Ya, Hapus',
             cancelButtonText: 'Batal',
             customClass: {
-                popup: 'rounded-3xl border border-slate-100 shadow-2xl p-6',
-                confirmButton: 'rounded-full px-5 py-2.5 font-bold',
-                cancelButton: 'rounded-full px-5 py-2.5 font-bold'
+                popup: 'rounded-2xl border border-slate-200 shadow-2xl p-6',
+                confirmButton: 'rounded-xl px-5 py-2.5 font-bold',
+                cancelButton: 'rounded-xl px-5 py-2.5 font-bold'
             }
         }).then((result) => {
             if (result.isConfirmed) {

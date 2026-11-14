@@ -94,5 +94,29 @@ class PricingAndCostingTest extends TestCase
         $this->assertEquals(15000.0, (float) $product->cost_price);
         $this->assertEquals(20000.0, (float) $product->last_purchase_price);
     }
+
+    public function test_all_ui_routes_render_without_errors(): void
+    {
+        $routes = [
+            '/products',
+            '/products/create',
+            '/stock-ins',
+            '/stock-ins/create',
+            '/stock-outs',
+            '/stock-outs/create',
+            '/blocks',
+            '/blocks/create',
+            '/suppliers',
+            '/suppliers/create',
+            '/product-categories',
+            '/product-categories/create',
+            '/units-of-measure',
+            '/units-of-measure/create',
+        ];
+
+        foreach ($routes as $url) {
+            $this->actingAs($this->user)->get($url)->assertStatus(200);
+        }
+    }
 }
 

@@ -13,29 +13,29 @@
     <!-- Flash Messages -->
     <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         @if (session('success'))
-            <div x-data="{ show: true }" x-show="show" x-transition class="mb-6 flex items-center justify-between p-4 rounded-2xl bg-emerald-50 border border-emerald-200/60 text-emerald-900 shadow-sm">
+            <div x-data="{ show: true }" x-show="show" x-transition class="mb-5 flex items-center justify-between p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
                 <div class="flex items-center space-x-3">
-                    <div class="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center flex-shrink-0">
-                        <i class="fas fa-check-circle"></i>
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-check-circle text-sm"></i>
                     </div>
-                    <span class="text-sm font-medium">{{ session('success') }}</span>
+                    <span class="text-xs sm:text-sm font-semibold">{{ session('success') }}</span>
                 </div>
-                <button @click="show = false" class="text-emerald-500 hover:text-emerald-700 p-1.5 rounded-lg hover:bg-emerald-100/50 transition-colors">
-                    <i class="fas fa-times text-sm"></i>
+                <button @click="show = false" aria-label="Tutup notifikasi" class="text-emerald-600 hover:text-emerald-800 p-1.5 rounded-lg hover:bg-emerald-100 transition-colors">
+                    <i class="fas fa-times text-xs"></i>
                 </button>
             </div>
         @endif
 
         @if (session('error'))
-            <div x-data="{ show: true }" x-show="show" x-transition class="mb-6 flex items-center justify-between p-4 rounded-2xl bg-rose-50 border border-rose-200/60 text-rose-900 shadow-sm">
+            <div x-data="{ show: true }" x-show="show" x-transition class="mb-5 flex items-center justify-between p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900">
                 <div class="flex items-center space-x-3">
-                    <div class="w-8 h-8 rounded-full bg-rose-500/10 text-rose-600 flex items-center justify-center flex-shrink-0">
-                        <i class="fas fa-exclamation-circle"></i>
+                    <div class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-700 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-exclamation-circle text-sm"></i>
                     </div>
-                    <span class="text-sm font-medium">{{ session('error') }}</span>
+                    <span class="text-xs sm:text-sm font-semibold">{{ session('error') }}</span>
                 </div>
-                <button @click="show = false" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-100/50 transition-colors">
-                    <i class="fas fa-times text-sm"></i>
+                <button @click="show = false" aria-label="Tutup notifikasi" class="text-rose-600 hover:text-rose-800 p-1.5 rounded-lg hover:bg-rose-100 transition-colors">
+                    <i class="fas fa-times text-xs"></i>
                 </button>
             </div>
         @endif
@@ -67,9 +67,9 @@
                 confirmButtonText: 'Ya, Keluar',
                 cancelButtonText: 'Batal',
                 customClass: {
-                    popup: 'rounded-3xl border border-slate-100 shadow-2xl p-6',
-                    confirmButton: 'rounded-full px-5 py-2.5 font-bold',
-                    cancelButton: 'rounded-full px-5 py-2.5 font-bold'
+                    popup: 'rounded-2xl border border-slate-200 shadow-2xl p-6',
+                    confirmButton: 'rounded-xl px-5 py-2.5 font-bold',
+                    cancelButton: 'rounded-xl px-5 py-2.5 font-bold'
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
