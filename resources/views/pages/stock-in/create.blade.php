@@ -250,11 +250,7 @@
             .on('input', '.input-qty, .input-price', function () { syncRow($(this).closest('tr'), false); })
             .on('click', '.btn-remove', function () {
                 if ($('#table-items tbody tr').length <= 1) {
-                    Swal.fire({
-                        icon: 'info',
-                        text: 'Minimal harus ada satu barang.',
-                        customClass: { popup: 'rounded-2xl border border-slate-200 p-6' }
-                    });
+                    showInfoModal('Informasi', 'Minimal harus ada satu barang.');
                     return;
                 }
                 $(this).closest('tr').remove();

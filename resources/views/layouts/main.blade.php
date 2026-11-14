@@ -49,34 +49,55 @@
     <!-- Footer -->
     @include('partials.footer')
 
+    <!-- Global Confirmation Modal -->
+    @include('partials.confirm-modal')
+
     <!-- Scripts -->
     <script src="{{ asset('plugins/jquery/jquery.min.js') }}"></script>
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
-    <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
-    
+
     <script>
-        function confirmLogout(event) {
+        window.openConfirmModal = function (options) {
+            window.dispatchEvent(new CustomEvent('open-confirm-modal', { detail: options }));
+        };
+
+        window.confirmLogout = function (event) {
             if (event) event.preventDefault();
-            Swal.fire({
+            window.openConfirmModal({
+                tone: 'dark',
                 title: 'Konfirmasi Keluar',
                 text: 'Apakah Anda yakin ingin keluar dari sesi aplikasi Nandurin?',
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#0f172a',
-                cancelButtonColor: '#94a3b8',
-                confirmButtonText: 'Ya, Keluar',
-                cancelButtonText: 'Batal',
-                customClass: {
-                    popup: 'rounded-2xl border border-slate-200 shadow-2xl p-6',
-                    confirmButton: 'rounded-xl px-5 py-2.5 font-bold',
-                    cancelButton: 'rounded-xl px-5 py-2.5 font-bold'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    document.getElementById('logout-form').submit();
+                confirmText: 'Ya, Keluar',
+                cancelText: 'Batal',
+                onConfirm: function () {
+                    document.getElementById('logout-form')?.submit();
                 }
             });
-        }
+        };
+
+        window.confirmDelete = function (trigger) {
+            const formId = trigger.dataset.confirmForm;
+            window.openConfirmModal({
+                tone: 'danger',
+                title: trigger.dataset.confirmTitle || 'Konfirmasi Hapus',
+                text: trigger.dataset.confirmText || 'Yakin ingin menghapus data ini?',
+                confirmText: trigger.dataset.confirmButton || 'Ya, Hapus',
+                cancelText: trigger.dataset.cancelButton || 'Batal',
+                onConfirm: function () {
+                    document.getElementById(formId)?.submit();
+                }
+            });
+        };
+
+        window.showInfoModal = function (title, text) {
+            window.openConfirmModal({
+                tone: 'info',
+                title: title || 'Informasi',
+                text: text || '',
+                confirmText: 'Mengerti',
+                showCancel: false
+            });
+        };
     </script>
 
     @stack('scripts')

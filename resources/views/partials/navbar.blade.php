@@ -174,7 +174,7 @@
 
                         <form method="POST" action="{{ route('logout') }}" id="logout-form">
                             @csrf
-                            <button type="button" onclick="confirmLogout(event)" class="w-full text-left flex items-center px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors">
+                            <button type="button" @click="profileDropdownOpen = false; confirmLogout($event)" class="w-full text-left flex items-center px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors">
                                 <i class="fas fa-sign-out-alt w-4 mr-2.5"></i>
                                 Keluar Aplikasi
                             </button>

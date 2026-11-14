@@ -82,7 +82,11 @@
                                         <i class="fas fa-pencil-alt text-xs"></i>
                                     </a>
                                     <button type="button"
-                                            onclick="deleteBlock({{ $block->id }}, '{{ addslashes($block->name) }}')"
+                                            data-confirm-form="delete-form-{{ $block->id }}"
+                                            data-confirm-title="Hapus Blok Lahan?"
+                                            data-confirm-text="Yakin ingin menghapus blok &quot;{{ $block->name }}&quot;?"
+                                            data-confirm-button="Ya, Hapus"
+                                            onclick="confirmDelete(this)"
                                             class="p-2 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors" title="Hapus" aria-label="Hapus {{ $block->name }}">
                                         <i class="fas fa-trash text-xs"></i>
                                     </button>
@@ -131,29 +135,3 @@
 
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    function deleteBlock(id, name) {
-        Swal.fire({
-            title: 'Hapus Blok Lahan?',
-            text: `Yakin ingin menghapus blok "${name}"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#e11d48',
-            cancelButtonColor: '#94a3b8',
-            confirmButtonText: 'Ya, Hapus',
-            cancelButtonText: 'Batal',
-            customClass: {
-                popup: 'rounded-2xl border border-slate-200 shadow-2xl p-6',
-                confirmButton: 'rounded-xl px-5 py-2.5 font-bold',
-                cancelButton: 'rounded-xl px-5 py-2.5 font-bold'
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                document.getElementById('delete-form-' + id).submit();
-            }
-        });
-    }
-</script>
-@endpush

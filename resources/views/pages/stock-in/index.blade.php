@@ -125,7 +125,12 @@
                                         <i class="fas fa-eye text-xs"></i>
                                     </a>
                                     <button type="button"
-                                            onclick="deleteStockIn({{ $item->id }}, '{{ addslashes($item->doc_no) }}')"
+                                            data-confirm-form="delete-form-{{ $item->id }}"
+                                            data-confirm-title="Batalkan Transaksi?"
+                                            data-confirm-text="Yakin ingin membatalkan transaksi &quot;{{ $item->doc_no }}&quot;? Stok persediaan dan HPP produk akan disesuaikan kembali."
+                                            data-confirm-button="Ya, Batalkan"
+                                            data-cancel-button="Tutup"
+                                            onclick="confirmDelete(this)"
                                             class="p-2 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors" title="Batalkan" aria-label="Batalkan transaksi {{ $item->doc_no }}">
                                         <i class="fas fa-trash text-xs"></i>
                                     </button>
@@ -175,29 +180,3 @@
 
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    function deleteStockIn(id, docNo) {
-        Swal.fire({
-            title: 'Batalkan Transaksi?',
-            text: `Yakin ingin membatalkan transaksi "${docNo}"? Stok persediaan dan HPP produk akan disesuaikan kembali.`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#e11d48',
-            cancelButtonColor: '#94a3b8',
-            confirmButtonText: 'Ya, Batalkan',
-            cancelButtonText: 'Tutup',
-            customClass: {
-                popup: 'rounded-2xl border border-slate-200 shadow-2xl p-6',
-                confirmButton: 'rounded-xl px-5 py-2.5 font-bold',
-                cancelButton: 'rounded-xl px-5 py-2.5 font-bold'
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                document.getElementById('delete-form-' + id).submit();
-            }
-        });
-    }
-</script>
-@endpush

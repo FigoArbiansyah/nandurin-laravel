@@ -78,7 +78,11 @@
                                         <i class="fas fa-pencil-alt text-xs"></i>
                                     </a>
                                     <button type="button"
-                                            onclick="deleteCategory({{ $category->id }}, '{{ addslashes($category->name) }}')"
+                                            data-confirm-form="delete-form-{{ $category->id }}"
+                                            data-confirm-title="Hapus Kategori?"
+                                            data-confirm-text="Yakin ingin menghapus kategori &quot;{{ $category->name }}&quot;?"
+                                            data-confirm-button="Ya, Hapus"
+                                            onclick="confirmDelete(this)"
                                             class="p-2 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors" title="Hapus" aria-label="Hapus {{ $category->name }}">
                                         <i class="fas fa-trash text-xs"></i>
                                     </button>
@@ -127,29 +131,3 @@
 
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    function deleteCategory(id, name) {
-        Swal.fire({
-            title: 'Hapus Kategori?',
-            text: `Yakin ingin menghapus kategori "${name}"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#e11d48',
-            cancelButtonColor: '#94a3b8',
-            confirmButtonText: 'Ya, Hapus',
-            cancelButtonText: 'Batal',
-            customClass: {
-                popup: 'rounded-2xl border border-slate-200 shadow-2xl p-6',
-                confirmButton: 'rounded-xl px-5 py-2.5 font-bold',
-                cancelButton: 'rounded-xl px-5 py-2.5 font-bold'
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                document.getElementById('delete-form-' + id).submit();
-            }
-        });
-    }
-</script>
-@endpush
