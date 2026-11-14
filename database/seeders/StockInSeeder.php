@@ -39,18 +39,29 @@ class StockInSeeder extends Seeder
                 'supplier_id' => $supplierPusri->id,
                 'user_id' => $user->id,
                 'date' => Carbon::parse('2026-11-01'),
+                'total_amount' => (50 * 165000) + (25 * 185000), // 8.250.000 + 4.625.000 = 12.875.000
                 'notes' => 'Penerimaan stok pupuk subsidi musim tanam akhir tahun.',
             ]
         );
 
         StockInDetail::updateOrCreate(
             ['stock_in_id' => $stockIn1->id, 'product_id' => $urea->id],
-            ['qty' => 50.00, 'expiry_date' => Carbon::parse('2028-12-31')]
+            [
+                'qty' => 50.00,
+                'unit_price' => 165000.00,
+                'subtotal' => 50 * 165000.00,
+                'expiry_date' => Carbon::parse('2028-12-31')
+            ]
         );
 
         StockInDetail::updateOrCreate(
             ['stock_in_id' => $stockIn1->id, 'product_id' => $npk->id],
-            ['qty' => 25.00, 'expiry_date' => Carbon::parse('2028-12-31')]
+            [
+                'qty' => 25.00,
+                'unit_price' => 185000.00,
+                'subtotal' => 25 * 185000.00,
+                'expiry_date' => Carbon::parse('2028-12-31')
+            ]
         );
 
         // Transaksi 2
@@ -60,13 +71,19 @@ class StockInSeeder extends Seeder
                 'supplier_id' => $supplierMakmur->id,
                 'user_id' => $user->id,
                 'date' => Carbon::parse('2026-11-03'),
+                'total_amount' => 20 * 95000, // 1.900.000
                 'notes' => 'Pengadaan herbisida untuk persiapan pembukaan lahan baru.',
             ]
         );
 
         StockInDetail::updateOrCreate(
             ['stock_in_id' => $stockIn2->id, 'product_id' => $gramoxone->id],
-            ['qty' => 20.00, 'expiry_date' => Carbon::parse('2027-10-15')]
+            [
+                'qty' => 20.00,
+                'unit_price' => 95000.00,
+                'subtotal' => 20 * 95000.00,
+                'expiry_date' => Carbon::parse('2027-10-15')
+            ]
         );
     }
 }

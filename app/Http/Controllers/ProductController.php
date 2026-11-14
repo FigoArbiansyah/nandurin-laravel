@@ -71,9 +71,13 @@ class ProductController extends Controller
             'uom_id' => ['required', 'exists:units_of_measure,id'],
             'sku' => ['required', 'string', 'max:50', 'unique:products,sku'],
             'name' => ['required', 'string', 'max:255'],
+            'cost_price' => ['nullable', 'numeric', 'min:0', 'max:99999999999.99'],
             'current_stock' => ['required', 'numeric', 'min:0', 'max:999999999.99'],
             'min_stock' => ['required', 'numeric', 'min:0', 'max:999999999.99'],
         ]);
+
+        $validated['cost_price'] = $validated['cost_price'] ?? 0;
+        $validated['last_purchase_price'] = $validated['cost_price'];
 
         Product::create($validated);
 
@@ -116,9 +120,12 @@ class ProductController extends Controller
                 Rule::unique('products', 'sku')->ignore($product->id),
             ],
             'name' => ['required', 'string', 'max:255'],
+            'cost_price' => ['nullable', 'numeric', 'min:0', 'max:99999999999.99'],
             'current_stock' => ['required', 'numeric', 'min:0', 'max:999999999.99'],
             'min_stock' => ['required', 'numeric', 'min:0', 'max:999999999.99'],
         ]);
+
+        $validated['cost_price'] = $validated['cost_price'] ?? $product->cost_price;
 
         $product->update($validated);
 

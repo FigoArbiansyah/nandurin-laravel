@@ -17,6 +17,16 @@ class DashboardController extends Controller
         $totalBlocks = Block::count();
         $totalAreaHa = Block::sum('area_ha') ?? 0;
 
+        // Total valuasi nilai aset persediaan di gudang
+        $totalInventoryValue = Product::all()->sum(function ($product) {
+            return (float) $product->current_stock * (float) $product->cost_price;
+        });
+
+        // Total biaya pemakaian bahan ke lahan bulan ini
+        $totalStockOutCostThisMonth = StockOut::whereMonth('date', now()->month)
+            ->whereYear('date', now()->year)
+            ->sum('total_cost');
+
         // Produk dengan stok di bawah atau sama dengan batas minimum
         $lowStockProducts = Product::with(['category', 'uom'])
             ->whereColumn('current_stock', '<=', 'min_stock')
@@ -45,6 +55,8 @@ class DashboardController extends Controller
             'totalSuppliers',
             'totalBlocks',
             'totalAreaHa',
+            'totalInventoryValue',
+            'totalStockOutCostThisMonth',
             'lowStockProducts',
             'totalLowStockCount',
             'recentStockIns',

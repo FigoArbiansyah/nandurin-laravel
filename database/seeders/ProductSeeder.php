@@ -32,6 +32,8 @@ class ProductSeeder extends Seeder
                 'uom_id' => $sak?->id,
                 'current_stock' => 120.00,
                 'min_stock' => 20.00,
+                'cost_price' => 165000.00,
+                'last_purchase_price' => 165000.00,
             ],
             [
                 'sku' => 'PRD-PPK-002',
@@ -40,6 +42,8 @@ class ProductSeeder extends Seeder
                 'uom_id' => $sak?->id,
                 'current_stock' => 15.00,
                 'min_stock' => 25.00, // stok menipis
+                'cost_price' => 185000.00,
+                'last_purchase_price' => 185000.00,
             ],
             [
                 'sku' => 'PRD-PST-001',
@@ -48,6 +52,8 @@ class ProductSeeder extends Seeder
                 'uom_id' => $btl?->id,
                 'current_stock' => 45.00,
                 'min_stock' => 10.00,
+                'cost_price' => 95000.00,
+                'last_purchase_price' => 95000.00,
             ],
             [
                 'sku' => 'PRD-BNH-001',
@@ -56,6 +62,8 @@ class ProductSeeder extends Seeder
                 'uom_id' => $pack?->id,
                 'current_stock' => 30.00,
                 'min_stock' => 10.00,
+                'cost_price' => 120000.00,
+                'last_purchase_price' => 120000.00,
             ],
             [
                 'sku' => 'PRD-ALT-001',
@@ -64,6 +72,8 @@ class ProductSeeder extends Seeder
                 'uom_id' => $pcs?->id,
                 'current_stock' => 8.00,
                 'min_stock' => 3.00,
+                'cost_price' => 450000.00,
+                'last_purchase_price' => 450000.00,
             ],
         ];
 

@@ -51,6 +51,44 @@
         </div>
     </div>
 
+    {{-- Valuasi Finansial & HPP --}}
+    <div class="row">
+        <div class="col-12 col-md-6">
+            <div class="info-box bg-gradient-primary">
+                <span class="info-box-icon"><i class="fas fa-coins"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text font-weight-bold">Total Valuasi Aset Gudang</span>
+                    <span class="info-box-number" style="font-size: 1.4rem;">
+                        Rp {{ number_format($totalInventoryValue, 0, ',', '.') }}
+                    </span>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: 100%"></div>
+                    </div>
+                    <span class="progress-description">
+                        Metode Rata-rata Bergerak (Weighted Moving Average)
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="info-box bg-gradient-danger">
+                <span class="info-box-icon"><i class="fas fa-file-invoice-dollar"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text font-weight-bold">Biaya Pemakaian Lahan (Bulan Ini)</span>
+                    <span class="info-box-number" style="font-size: 1.4rem;">
+                        Rp {{ number_format($totalStockOutCostThisMonth, 0, ',', '.') }}
+                    </span>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: 100%"></div>
+                    </div>
+                    <span class="progress-description">
+                        Total serapan HPP persediaan periode {{ now()->translatedFormat('F Y') }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- Peringatan stok --}}
     @if ($lowStockProducts->isNotEmpty())
         <div class="card card-danger card-outline">
@@ -124,21 +162,25 @@
                                 <th>Supplier</th>
                                 <th>Tanggal</th>
                                 <th class="text-right">Qty</th>
+                                <th class="text-right">Total Nilai</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($recentStockIns as $in)
                                 <tr>
-                                    <td><a href="{{ route('stock-ins.show', $in) }}">{{ $in->doc_no }}</a></td>
+                                    <td><a href="{{ route('stock-ins.show', $in) }}" class="font-weight-bold">{{ $in->doc_no }}</a></td>
                                     <td>{{ $in->supplier?->name ?? '-' }}</td>
                                     <td>{{ $in->date?->format('d/m/Y') }}</td>
-                                    <td class="text-right text-success">
+                                    <td class="text-right text-success font-weight-bold">
                                         +{{ number_format($in->details->sum('qty'), 2, ',', '.') }}
+                                    </td>
+                                    <td class="text-right font-weight-bold text-dark">
+                                        Rp {{ number_format($in->total_amount, 0, ',', '.') }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center text-muted py-3">Belum ada transaksi.</td>
+                                    <td colspan="5" class="text-center text-muted py-3">Belum ada transaksi.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -169,23 +211,27 @@
                                 <th>Blok</th>
                                 <th>Tujuan</th>
                                 <th class="text-right">Qty</th>
+                                <th class="text-right">Total Biaya</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($recentStockOuts as $out)
                                 <tr>
-                                    <td><a href="{{ route('stock-outs.show', $out) }}">{{ $out->doc_no }}</a></td>
+                                    <td><a href="{{ route('stock-outs.show', $out) }}" class="font-weight-bold">{{ $out->doc_no }}</a></td>
                                     <td>{{ $out->block?->name ?? '-' }}</td>
-                                    <td class="text-truncate" style="max-width: 160px;" title="{{ $out->purpose }}">
+                                    <td class="text-truncate" style="max-width: 140px;" title="{{ $out->purpose }}">
                                         {{ $out->purpose }}
                                     </td>
-                                    <td class="text-right text-danger">
+                                    <td class="text-right text-danger font-weight-bold">
                                         -{{ number_format($out->details->sum('qty'), 2, ',', '.') }}
+                                    </td>
+                                    <td class="text-right font-weight-bold text-dark">
+                                        Rp {{ number_format($out->total_cost, 0, ',', '.') }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center text-muted py-3">Belum ada transaksi.</td>
+                                    <td colspan="5" class="text-center text-muted py-3">Belum ada transaksi.</td>
                                 </tr>
                             @endforelse
                         </tbody>

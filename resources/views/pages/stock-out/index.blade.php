@@ -68,13 +68,14 @@
                                 <tr class="text-center">
                                     <th style="width: 50px;">No</th>
                                     <th style="width: 150px;">No. Dokumen</th>
-                                    <th style="width: 110px;">Tanggal</th>
+                                    <th style="width: 105px;">Tanggal</th>
                                     <th>Blok Tujuan</th>
                                     <th>Tujuan Penggunaan</th>
-                                    <th style="width: 100px;">Item</th>
-                                    <th style="width: 130px;">Total Qty</th>
+                                    <th style="width: 90px;">Item</th>
+                                    <th style="width: 110px;">Total Qty</th>
+                                    <th style="width: 140px;">Total Biaya (HPP)</th>
                                     <th>Petugas</th>
-                                    <th style="width: 120px;">Aksi</th>
+                                    <th style="width: 110px;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -109,6 +110,9 @@
                                         <td class="text-right font-weight-bold text-danger">
                                             -{{ number_format($item->details->sum('qty'), 2, ',', '.') }}
                                         </td>
+                                        <td class="text-right font-weight-bold text-dark">
+                                            Rp {{ number_format($item->total_cost, 0, ',', '.') }}
+                                        </td>
                                         <td>
                                             <small class="text-muted">
                                                 <i class="fas fa-user-circle mr-1"></i> {{ $item->user?->name ?? '-' }}
@@ -137,7 +141,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="9" class="text-center py-4 text-muted">
+                                        <td colspan="10" class="text-center py-4 text-muted">
                                             <i class="fas fa-inbox fa-3x mb-2 d-block"></i>
                                             Belum ada transaksi stok keluar yang sesuai kriteria.
                                         </td>

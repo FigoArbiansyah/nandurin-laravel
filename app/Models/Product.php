@@ -14,11 +14,15 @@ class Product extends Model
         'name',
         'current_stock',
         'min_stock',
+        'cost_price',
+        'last_purchase_price',
     ];
 
     protected $casts = [
         'current_stock' => 'decimal:2',
         'min_stock' => 'decimal:2',
+        'cost_price' => 'decimal:2',
+        'last_purchase_price' => 'decimal:2',
     ];
 
     public function category(): BelongsTo

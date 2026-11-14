@@ -14,7 +14,7 @@
                 <div class="row">
                     <div class="col-12">
                         <h4>
-                            <i class="fas fa-arrow-circle-up text-danger mr-1"></i> Bukti Pengeluaran Barang
+                            <i class="fas fa-arrow-circle-up text-danger mr-1"></i> Bukti Pengeluaran Barang (Alokasi Lahan)
                             <small class="float-right">Tanggal: {{ $stockOut->date->format('d/m/Y') }}</small>
                         </h4>
                     </div>
@@ -39,9 +39,8 @@
                     </div>
                     <div class="col-sm-4 invoice-col">
                         <b>No. Dokumen:</b> {{ $stockOut->doc_no }}<br>
-                        <b>Tujuan:</b> {{ $stockOut->purpose }}<br>
-                        <b>Jenis barang:</b> {{ $stockOut->details->count() }}<br>
-                        <b>Total qty:</b> {{ number_format($stockOut->details->sum('qty'), 2, ',', '.') }}
+                        <b>Tujuan:</b> <span class="badge badge-light border">{{ $stockOut->purpose }}</span><br>
+                        <b>Total Biaya Bahan:</b> <span class="text-danger font-weight-bold">Rp {{ number_format($stockOut->total_cost, 2, ',', '.') }}</span>
                     </div>
                 </div>
 
@@ -54,22 +53,37 @@
                                     <th>SKU</th>
                                     <th>Produk</th>
                                     <th>Kategori</th>
-                                    <th class="text-right">Qty</th>
+                                    <th class="text-right">Qty Keluar</th>
                                     <th>Satuan</th>
+                                    <th class="text-right">HPP Satuan</th>
+                                    <th class="text-right">Subtotal Biaya</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($stockOut->details as $i => $detail)
                                     <tr>
                                         <td>{{ $i + 1 }}</td>
-                                        <td>{{ $detail->product?->sku }}</td>
-                                        <td>{{ $detail->product?->name }}</td>
+                                        <td><code>{{ $detail->product?->sku }}</code></td>
+                                        <td class="font-weight-bold">{{ $detail->product?->name }}</td>
                                         <td>{{ $detail->product?->category?->name ?? '-' }}</td>
                                         <td class="text-right">{{ number_format($detail->qty, 2, ',', '.') }}</td>
                                         <td>{{ $detail->product?->uom?->code ?? '-' }}</td>
+                                        <td class="text-right">Rp {{ number_format($detail->unit_cost, 2, ',', '.') }}</td>
+                                        <td class="text-right font-weight-bold text-danger">Rp {{ number_format($detail->subtotal_cost, 2, ',', '.') }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="4" class="text-right">Total:</th>
+                                    <th class="text-right">{{ number_format($stockOut->details->sum('qty'), 2, ',', '.') }}</th>
+                                    <th></th>
+                                    <th class="text-right">Total Biaya Lahan:</th>
+                                    <th class="text-right text-danger font-weight-bold" style="font-size: 1.05rem;">
+                                        Rp {{ number_format($stockOut->total_cost, 2, ',', '.') }}
+                                    </th>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </div>

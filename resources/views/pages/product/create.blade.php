@@ -75,8 +75,8 @@
                         </div>
 
                         <div class="row">
-                            <div class="col-md-6 form-group">
-                                <label for="current_stock">Stok Saat Ini <span class="text-danger">*</span></label>
+                            <div class="col-md-4 form-group">
+                                <label for="current_stock">Stok Awal <span class="text-danger">*</span></label>
                                 <input type="number" step="0.01" min="0" name="current_stock" id="current_stock"
                                     class="form-control @error('current_stock') is-invalid @enderror"
                                     value="{{ old('current_stock', 0) }}" placeholder="0" required>
@@ -85,13 +85,29 @@
                                 @enderror
                             </div>
 
-                            <div class="col-md-6 form-group">
+                            <div class="col-md-4 form-group">
                                 <label for="min_stock">Batas Minimum Stok <span class="text-danger">*</span></label>
                                 <input type="number" step="0.01" min="0" name="min_stock" id="min_stock"
                                     class="form-control @error('min_stock') is-invalid @enderror"
                                     value="{{ old('min_stock', 0) }}" placeholder="0" required>
-                                <small class="form-text text-muted">Akan memicu peringatan status "Menipis" jika stok &le; nilai ini.</small>
+                                <small class="form-text text-muted">Memicu peringatan jika stok &le; nilai ini.</small>
                                 @error('min_stock')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-4 form-group">
+                                <label for="cost_price">Harga Pokok Awal (Rp)</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">Rp</span>
+                                    </div>
+                                    <input type="number" step="0.01" min="0" name="cost_price" id="cost_price"
+                                        class="form-control @error('cost_price') is-invalid @enderror"
+                                        value="{{ old('cost_price', 0) }}" placeholder="0">
+                                </div>
+                                <small class="form-text text-muted">HPP awal per unit (akan disesuaikan otomatis dari stok masuk).</small>
+                                @error('cost_price')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>

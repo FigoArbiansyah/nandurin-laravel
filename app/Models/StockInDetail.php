@@ -11,11 +11,15 @@ class StockInDetail extends Model
         'stock_in_id',
         'product_id',
         'qty',
+        'unit_price',
+        'subtotal',
         'expiry_date',
     ];
 
     protected $casts = [
         'qty' => 'decimal:2',
+        'unit_price' => 'decimal:2',
+        'subtotal' => 'decimal:2',
         'expiry_date' => 'date',
     ];
 

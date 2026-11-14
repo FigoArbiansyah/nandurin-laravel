@@ -13,12 +13,14 @@ class StockOut extends Model
         'block_id',
         'user_id',
         'date',
+        'total_cost',
         'purpose',
         'notes',
     ];
 
     protected $casts = [
         'date' => 'date',
+        'total_cost' => 'decimal:2',
     ];
 
     public function block(): BelongsTo

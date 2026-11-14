@@ -85,7 +85,7 @@
             <div class="col-lg-8">
                 <div class="card card-success card-outline">
                     <div class="card-header">
-                        <h3 class="card-title">Rincian Barang Diterima</h3>
+                        <h3 class="card-title">Rincian Barang Diterima & Harga Beli</h3>
                         <div class="card-tools">
                             <button type="button" class="btn btn-success btn-sm" id="btn-add-item">
                                 <i class="fas fa-plus mr-1"></i> Tambah Barang
@@ -96,17 +96,22 @@
                         <table class="table table-hover" id="table-items">
                             <thead>
                                 <tr>
-                                    <th style="min-width: 260px;">Produk</th>
-                                    <th style="width: 150px;">Qty</th>
-                                    <th style="width: 170px;">Kedaluwarsa</th>
-                                    <th style="width: 50px;"></th>
+                                    <th style="min-width: 220px;">Produk</th>
+                                    <th style="width: 140px;">Qty</th>
+                                    <th style="width: 160px;">Harga Beli Satuan</th>
+                                    <th style="width: 150px;" class="text-right">Subtotal</th>
+                                    <th style="width: 140px;">Kedaluwarsa</th>
+                                    <th style="width: 40px;"></th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
                             <tfoot>
                                 <tr>
-                                    <td class="text-right font-weight-bold">Total</td>
-                                    <td colspan="3" class="font-weight-bold" id="total-qty">0,00</td>
+                                    <td class="text-right font-weight-bold">Total Kuantitas:</td>
+                                    <td class="font-weight-bold" id="total-qty">0,00</td>
+                                    <td class="text-right font-weight-bold">Total Nilai Faktur:</td>
+                                    <td class="text-right font-weight-bold text-success" id="total-amount" style="font-size: 1.05rem;">Rp 0</td>
+                                    <td colspan="2"></td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -131,11 +136,15 @@
         const oldItems = @json(old('items', []));
         let rowIndex = 0;
 
+        const fmt = n => Number(n).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const fmtRp = n => 'Rp ' + Number(n).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
         function productOptions(selectedId) {
             let html = '<option value=""></option>';
             products.forEach(p => {
                 const uom = p.uom ? p.uom.code : '';
-                html += `<option value="${p.id}" data-uom="${uom}" ${p.id == selectedId ? 'selected' : ''}>[${p.sku}] ${p.name}</option>`;
+                const lastPrice = p.last_purchase_price || p.cost_price || 0;
+                html += `<option value="${p.id}" data-uom="${uom}" data-last-price="${lastPrice}" ${p.id == selectedId ? 'selected' : ''}>[${p.sku}] ${p.name}</option>`;
             });
             return html;
         }
@@ -156,9 +165,19 @@
                         </div>
                     </td>
                     <td>
+                        <div class="input-group">
+                            <div class="input-group-prepend"><span class="input-group-text">Rp</span></div>
+                            <input type="number" step="0.01" min="0" name="items[${i}][unit_price]"
+                                class="form-control text-right input-price" value="${item.unit_price ?? ''}" placeholder="0" required>
+                        </div>
+                    </td>
+                    <td class="text-right align-middle font-weight-bold subtotal-cell">
+                        Rp 0
+                    </td>
+                    <td>
                         <input type="date" name="items[${i}][expiry_date]" class="form-control" value="${item.expiry_date ?? ''}">
                     </td>
-                    <td class="text-center">
+                    <td class="text-center align-middle">
                         <button type="button" class="btn btn-sm btn-outline-danger btn-remove" title="Hapus baris">
                             <i class="fas fa-times"></i>
                         </button>
@@ -167,19 +186,44 @@
             `);
             $('#table-items tbody').append(row);
             row.find('.select-product').select2({ theme: 'bootstrap4', width: '100%', allowClear: true });
-            syncRow(row);
+            syncRow(row, false);
         }
 
-        function syncRow(row) {
-            const uom = row.find('.select-product option:selected').data('uom') || '-';
+        function syncRow(row, autoPrice = true) {
+            const opt = row.find('.select-product option:selected');
+            const uom = opt.data('uom') || '-';
             row.find('.uom-label').text(uom);
+
+            const priceInput = row.find('.input-price');
+            if (autoPrice && opt.val() && (!priceInput.val() || parseFloat(priceInput.val()) === 0)) {
+                priceInput.val(opt.data('last-price') || '');
+            }
+
+            const qty = parseFloat(row.find('.input-qty').val()) || 0;
+            const price = parseFloat(priceInput.val()) || 0;
+            const subtotal = qty * price;
+            row.find('.subtotal-cell').text(fmtRp(subtotal));
+
             updateTotal();
         }
 
         function updateTotal() {
-            let total = 0;
-            $('.input-qty').each(function () { total += parseFloat($(this).val()) || 0; });
-            $('#total-qty').text(total.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+            let totalQty = 0;
+            let totalAmount = 0;
+
+            $('#table-items tbody tr').each(function () {
+                const qty = parseFloat($(this).find('.input-qty').val()) || 0;
+                const price = parseFloat($(this).find('.input-price').val()) || 0;
+                const subtotal = qty * price;
+
+                $(this).find('.subtotal-cell').text(fmtRp(subtotal));
+
+                totalQty += qty;
+                totalAmount += subtotal;
+            });
+
+            $('#total-qty').text(fmt(totalQty));
+            $('#total-amount').text(fmtRp(totalAmount));
         }
 
         $(function () {
@@ -191,8 +235,8 @@
             $('#btn-add-item').on('click', () => addRow());
 
             $('#table-items')
-                .on('change', '.select-product', function () { syncRow($(this).closest('tr')); })
-                .on('input', '.input-qty', updateTotal)
+                .on('change', '.select-product', function () { syncRow($(this).closest('tr'), true); })
+                .on('input', '.input-qty, .input-price', function () { syncRow($(this).closest('tr'), false); })
                 .on('click', '.btn-remove', function () {
                     if ($('#table-items tbody tr').length <= 1) {
                         Swal.fire({

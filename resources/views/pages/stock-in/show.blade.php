@@ -39,8 +39,8 @@
                     </div>
                     <div class="col-sm-4 invoice-col">
                         <b>No. Dokumen:</b> {{ $stockIn->doc_no }}<br>
-                        <b>Jenis barang:</b> {{ $stockIn->details->count() }}<br>
-                        <b>Total qty:</b> {{ number_format($stockIn->details->sum('qty'), 2, ',', '.') }}
+                        <b>Jenis barang:</b> {{ $stockIn->details->count() }} item<br>
+                        <b>Total Nilai Faktur:</b> <span class="text-success font-weight-bold">Rp {{ number_format($stockIn->total_amount, 2, ',', '.') }}</span>
                     </div>
                 </div>
 
@@ -55,6 +55,8 @@
                                     <th>Kategori</th>
                                     <th class="text-right">Qty</th>
                                     <th>Satuan</th>
+                                    <th class="text-right">Harga Beli Satuan</th>
+                                    <th class="text-right">Subtotal</th>
                                     <th>Kedaluwarsa</th>
                                 </tr>
                             </thead>
@@ -62,15 +64,29 @@
                                 @foreach ($stockIn->details as $i => $detail)
                                     <tr>
                                         <td>{{ $i + 1 }}</td>
-                                        <td>{{ $detail->product?->sku }}</td>
-                                        <td>{{ $detail->product?->name }}</td>
+                                        <td><code>{{ $detail->product?->sku }}</code></td>
+                                        <td class="font-weight-bold">{{ $detail->product?->name }}</td>
                                         <td>{{ $detail->product?->category?->name ?? '-' }}</td>
                                         <td class="text-right">{{ number_format($detail->qty, 2, ',', '.') }}</td>
                                         <td>{{ $detail->product?->uom?->code ?? '-' }}</td>
+                                        <td class="text-right">Rp {{ number_format($detail->unit_price, 2, ',', '.') }}</td>
+                                        <td class="text-right font-weight-bold">Rp {{ number_format($detail->subtotal, 2, ',', '.') }}</td>
                                         <td>{{ $detail->expiry_date?->format('d/m/Y') ?? '-' }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="4" class="text-right">Total:</th>
+                                    <th class="text-right">{{ number_format($stockIn->details->sum('qty'), 2, ',', '.') }}</th>
+                                    <th></th>
+                                    <th class="text-right">Total Faktur:</th>
+                                    <th class="text-right text-success font-weight-bold" style="font-size: 1.05rem;">
+                                        Rp {{ number_format($stockIn->total_amount, 2, ',', '.') }}
+                                    </th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </div>

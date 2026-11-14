@@ -123,24 +123,46 @@ class StockOutController extends Controller
         }
 
         DB::transaction(function () use ($validated, $request) {
+            $totalCost = 0;
+            $detailsData = [];
+
+            foreach ($validated['items'] as $item) {
+                $product = Product::lockForUpdate()->find($item['product_id']);
+                $qty = (float) $item['qty'];
+                $unitCost = (float) $product->cost_price;
+                $subtotalCost = $qty * $unitCost;
+                $totalCost += $subtotalCost;
+
+                $detailsData[] = [
+                    'product_id' => $product->id,
+                    'qty' => $qty,
+                    'unit_cost' => $unitCost,
+                    'subtotal_cost' => $subtotalCost,
+                ];
+
+                // Kurangi stok produk
+                $product->current_stock = (float) $product->current_stock - $qty;
+                $product->save();
+            }
+
             $stockOut = StockOut::create([
                 'doc_no' => $validated['doc_no'],
                 'block_id' => $validated['block_id'],
                 'user_id' => $request->user()->id,
                 'date' => $validated['date'],
+                'total_cost' => $totalCost,
                 'purpose' => $validated['purpose'],
                 'notes' => $validated['notes'] ?? null,
             ]);
 
-            foreach ($validated['items'] as $item) {
+            foreach ($detailsData as $detail) {
                 StockOutDetail::create([
                     'stock_out_id' => $stockOut->id,
-                    'product_id' => $item['product_id'],
-                    'qty' => $item['qty'],
+                    'product_id' => $detail['product_id'],
+                    'qty' => $detail['qty'],
+                    'unit_cost' => $detail['unit_cost'],
+                    'subtotal_cost' => $detail['subtotal_cost'],
                 ]);
-
-                // Update current stock produk (-qty)
-                Product::where('id', $item['product_id'])->decrement('current_stock', $item['qty']);
             }
         });
 

@@ -95,6 +95,7 @@ class StockInController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'exists:products,id'],
             'items.*.qty' => ['required', 'numeric', 'min:0.01', 'max:99999999.99'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0', 'max:99999999999.99'],
             'items.*.expiry_date' => ['nullable', 'date'],
         ], [
             'items.required' => 'Minimal masukkan satu barang pada transaksi penerimaan stok.',
@@ -102,27 +103,55 @@ class StockInController extends Controller
             'items.*.product_id.required' => 'Pilih produk untuk setiap baris.',
             'items.*.qty.required' => 'Jumlah (Qty) wajib diisi.',
             'items.*.qty.min' => 'Jumlah (Qty) minimal 0.01.',
+            'items.*.unit_price.required' => 'Harga beli satuan wajib diisi.',
+            'items.*.unit_price.min' => 'Harga beli satuan tidak boleh negatif.',
         ]);
 
         DB::transaction(function () use ($validated, $request) {
+            $totalAmount = 0;
+            foreach ($validated['items'] as $item) {
+                $totalAmount += (float) $item['qty'] * (float) $item['unit_price'];
+            }
+
             $stockIn = StockIn::create([
                 'doc_no' => $validated['doc_no'],
                 'supplier_id' => $validated['supplier_id'],
                 'user_id' => $request->user()->id,
                 'date' => $validated['date'],
+                'total_amount' => $totalAmount,
                 'notes' => $validated['notes'] ?? null,
             ]);
 
             foreach ($validated['items'] as $item) {
+                $qty = (float) $item['qty'];
+                $unitPrice = (float) $item['unit_price'];
+                $subtotal = $qty * $unitPrice;
+
                 StockInDetail::create([
                     'stock_in_id' => $stockIn->id,
                     'product_id' => $item['product_id'],
-                    'qty' => $item['qty'],
+                    'qty' => $qty,
+                    'unit_price' => $unitPrice,
+                    'subtotal' => $subtotal,
                     'expiry_date' => $item['expiry_date'] ?? null,
                 ]);
 
-                // Update current stock produk (+qty)
-                Product::where('id', $item['product_id'])->increment('current_stock', $item['qty']);
+                // Update Weighted Moving Average Cost and Stock
+                $product = Product::lockForUpdate()->find($item['product_id']);
+                $currentStock = (float) $product->current_stock;
+                $currentCost = (float) $product->cost_price;
+
+                $newStock = $currentStock + $qty;
+                if ($newStock > 0) {
+                    $newCost = (($currentStock * $currentCost) + ($qty * $unitPrice)) / $newStock;
+                } else {
+                    $newCost = $unitPrice;
+                }
+
+                $product->current_stock = $newStock;
+                $product->cost_price = round($newCost, 2);
+                $product->last_purchase_price = $unitPrice;
+                $product->save();
             }
         });
 

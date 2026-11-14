@@ -11,10 +11,14 @@ class StockOutDetail extends Model
         'stock_out_id',
         'product_id',
         'qty',
+        'unit_cost',
+        'subtotal_cost',
     ];
 
     protected $casts = [
         'qty' => 'decimal:2',
+        'unit_cost' => 'decimal:2',
+        'subtotal_cost' => 'decimal:2',
     ];
 
     public function stockOut(): BelongsTo

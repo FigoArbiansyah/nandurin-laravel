@@ -71,7 +71,8 @@
                                     <th style="width: 110px;">Tanggal</th>
                                     <th>Supplier</th>
                                     <th style="width: 100px;">Item</th>
-                                    <th style="width: 130px;">Total Qty</th>
+                                    <th style="width: 110px;">Total Qty</th>
+                                    <th style="width: 140px;">Total Nilai</th>
                                     <th>Petugas</th>
                                     <th style="width: 120px;">Aksi</th>
                                 </tr>
@@ -102,6 +103,9 @@
                                         <td class="text-right font-weight-bold text-success">
                                             +{{ number_format($item->details->sum('qty'), 2, ',', '.') }}
                                         </td>
+                                        <td class="text-right font-weight-bold text-dark">
+                                            Rp {{ number_format($item->total_amount, 2, ',', '.') }}
+                                        </td>
                                         <td>
                                             <small class="text-muted">
                                                 <i class="fas fa-user-circle mr-1"></i> {{ $item->user?->name ?? '-' }}
@@ -130,7 +134,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="8" class="text-center py-4 text-muted">
+                                        <td colspan="9" class="text-center py-4 text-muted">
                                             <i class="fas fa-inbox fa-3x mb-2 d-block"></i>
                                             Belum ada transaksi stok masuk yang sesuai kriteria.
                                         </td>

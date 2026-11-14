@@ -38,6 +38,7 @@ class StockOutSeeder extends Seeder
                 'block_id' => $blockAlpha->id,
                 'user_id' => $user->id,
                 'date' => Carbon::parse('2026-11-04'),
+                'total_cost' => 15 * 165000.00, // 2.475.000
                 'purpose' => 'Pemupukan dasar kelapa sawit TM-1',
                 'notes' => 'Diambil oleh mandor lapangan Pak Joko.',
             ]
@@ -45,7 +46,11 @@ class StockOutSeeder extends Seeder
 
         StockOutDetail::updateOrCreate(
             ['stock_out_id' => $stockOut1->id, 'product_id' => $urea->id],
-            ['qty' => 15.00]
+            [
+                'qty' => 15.00,
+                'unit_cost' => 165000.00,
+                'subtotal_cost' => 15 * 165000.00,
+            ]
         );
 
         // Transaksi 2
@@ -55,6 +60,7 @@ class StockOutSeeder extends Seeder
                 'block_id' => $blockDelta->id,
                 'user_id' => $user->id,
                 'date' => Carbon::parse('2026-11-05'),
+                'total_cost' => 5 * 95000.00, // 475.000
                 'purpose' => 'Pemberantasan gulma ilalang persiapan tebas',
                 'notes' => 'Alokasi tim semprot regu 2.',
             ]
@@ -62,7 +68,11 @@ class StockOutSeeder extends Seeder
 
         StockOutDetail::updateOrCreate(
             ['stock_out_id' => $stockOut2->id, 'product_id' => $gramoxone->id],
-            ['qty' => 5.00]
+            [
+                'qty' => 5.00,
+                'unit_cost' => 95000.00,
+                'subtotal_cost' => 5 * 95000.00,
+            ]
         );
     }
 }

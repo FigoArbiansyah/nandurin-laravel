@@ -95,7 +95,7 @@
             <div class="col-lg-8">
                 <div class="card card-danger card-outline">
                     <div class="card-header">
-                        <h3 class="card-title">Rincian Barang Dikeluarkan</h3>
+                        <h3 class="card-title">Rincian Barang Dikeluarkan & HPP</h3>
                         <div class="card-tools">
                             <button type="button" class="btn btn-danger btn-sm" id="btn-add-item">
                                 <i class="fas fa-plus mr-1"></i> Tambah Barang
@@ -106,17 +106,22 @@
                         <table class="table table-hover" id="table-items">
                             <thead>
                                 <tr>
-                                    <th style="min-width: 260px;">Produk</th>
-                                    <th style="width: 120px;" class="text-right">Stok</th>
-                                    <th style="width: 170px;">Qty</th>
-                                    <th style="width: 50px;"></th>
+                                    <th style="min-width: 220px;">Produk</th>
+                                    <th style="width: 100px;" class="text-right">Sisa Stok</th>
+                                    <th style="width: 140px;">Qty Keluar</th>
+                                    <th style="width: 130px;" class="text-right">Estimasi HPP</th>
+                                    <th style="width: 140px;" class="text-right">Subtotal Biaya</th>
+                                    <th style="width: 40px;"></th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
                             <tfoot>
                                 <tr>
-                                    <td colspan="2" class="text-right font-weight-bold">Total</td>
-                                    <td colspan="2" class="font-weight-bold" id="total-qty">0,00</td>
+                                    <td class="text-right font-weight-bold">Total Kuantitas:</td>
+                                    <td class="font-weight-bold" id="total-qty">0,00</td>
+                                    <td colspan="2" class="text-right font-weight-bold">Estimasi Biaya Lahan:</td>
+                                    <td class="text-right font-weight-bold text-danger" id="total-cost" style="font-size: 1.05rem;">Rp 0</td>
+                                    <td></td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -142,12 +147,14 @@
         let rowIndex = 0;
 
         const fmt = n => Number(n).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const fmtRp = n => 'Rp ' + Number(n).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
         function productOptions(selectedId) {
             let html = '<option value=""></option>';
             products.forEach(p => {
                 const uom = p.uom ? p.uom.code : '';
-                html += `<option value="${p.id}" data-uom="${uom}" data-stock="${p.current_stock}" ${p.id == selectedId ? 'selected' : ''}>[${p.sku}] ${p.name}</option>`;
+                const costPrice = p.cost_price || 0;
+                html += `<option value="${p.id}" data-uom="${uom}" data-stock="${p.current_stock}" data-cost="${costPrice}" ${p.id == selectedId ? 'selected' : ''}>[${p.sku}] ${p.name}</option>`;
             });
             return html;
         }
@@ -169,6 +176,12 @@
                         </div>
                         <small class="text-danger qty-warning d-none"></small>
                     </td>
+                    <td class="text-right align-middle cost-cell text-muted">
+                        Rp 0
+                    </td>
+                    <td class="text-right align-middle font-weight-bold subtotal-cost-cell">
+                        Rp 0
+                    </td>
                     <td class="text-center align-middle">
                         <button type="button" class="btn btn-sm btn-outline-danger btn-remove" title="Hapus baris">
                             <i class="fas fa-times"></i>
@@ -181,7 +194,6 @@
             syncRow(row);
         }
 
-        // Total qty per produk dari semua baris, supaya produk yang sama di beberapa baris tetap dicek terhadap stok.
         function usedByProduct() {
             const used = {};
             $('#table-items tbody tr').each(function () {
@@ -194,21 +206,35 @@
 
         function syncRow(row) {
             const opt = row.find('.select-product option:selected');
-            row.find('.uom-label').text(opt.data('uom') || '-');
-            row.find('.stock-cell').text(opt.val() ? fmt(opt.data('stock')) : '-');
+            const uom = opt.data('uom') || '-';
+            const cost = parseFloat(opt.data('cost')) || 0;
+            const stock = parseFloat(opt.data('stock')) || 0;
+
+            row.find('.uom-label').text(uom);
+            row.find('.stock-cell').text(opt.val() ? fmt(stock) : '-');
+            row.find('.cost-cell').text(opt.val() ? fmtRp(cost) : 'Rp 0');
+
             validateAll();
         }
 
         function validateAll() {
             const used = usedByProduct();
-            let total = 0, hasError = false;
+            let totalQty = 0;
+            let totalCost = 0;
+            let hasError = false;
 
             $('#table-items tbody tr').each(function () {
                 const row = $(this);
                 const opt = row.find('.select-product option:selected');
                 const qty = parseFloat(row.find('.input-qty').val()) || 0;
+                const cost = parseFloat(opt.data('cost')) || 0;
+                const subtotal = qty * cost;
+
+                row.find('.subtotal-cost-cell').text(fmtRp(subtotal));
+
                 const warning = row.find('.qty-warning');
-                total += qty;
+                totalQty += qty;
+                totalCost += subtotal;
 
                 const over = opt.val() && used[opt.val()] > parseFloat(opt.data('stock'));
                 row.find('.input-qty').toggleClass('is-invalid', !!over);
@@ -217,7 +243,8 @@
                 if (over) hasError = true;
             });
 
-            $('#total-qty').text(fmt(total));
+            $('#total-qty').text(fmt(totalQty));
+            $('#total-cost').text(fmtRp(totalCost));
             $('#btn-submit').prop('disabled', hasError);
         }
 

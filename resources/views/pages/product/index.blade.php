@@ -69,20 +69,23 @@
                             <thead class="thead-light">
                                 <tr class="text-center">
                                     <th style="width: 50px;">No</th>
-                                    <th style="width: 140px;">SKU</th>
+                                    <th style="width: 120px;">SKU</th>
                                     <th>Nama Produk</th>
                                     <th>Kategori</th>
-                                    <th style="width: 100px;">Satuan</th>
-                                    <th style="width: 130px;">Stok Saat Ini</th>
-                                    <th style="width: 120px;">Min. Stok</th>
-                                    <th style="width: 110px;">Status</th>
-                                    <th style="width: 130px;">Aksi</th>
+                                    <th style="width: 80px;">Satuan</th>
+                                    <th style="width: 100px;">Stok</th>
+                                    <th style="width: 130px;">HPP (Avg)</th>
+                                    <th style="width: 140px;">Nilai Stok</th>
+                                    <th style="width: 90px;">Min. Stok</th>
+                                    <th style="width: 90px;">Status</th>
+                                    <th style="width: 110px;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse ($products as $index => $product)
                                     @php
                                         $isLowStock = (float) $product->current_stock <= (float) $product->min_stock;
+                                        $inventoryValue = (float) $product->current_stock * (float) $product->cost_price;
                                     @endphp
                                     <tr>
                                         <td class="text-center">
@@ -106,6 +109,12 @@
                                         </td>
                                         <td class="text-right font-weight-bold {{ $isLowStock ? 'text-danger' : 'text-success' }}">
                                             {{ number_format($product->current_stock, 2, ',', '.') }}
+                                        </td>
+                                        <td class="text-right text-muted">
+                                            Rp {{ number_format($product->cost_price, 0, ',', '.') }}
+                                        </td>
+                                        <td class="text-right font-weight-bold text-dark">
+                                            Rp {{ number_format($inventoryValue, 0, ',', '.') }}
                                         </td>
                                         <td class="text-right text-muted">
                                             {{ number_format($product->min_stock, 2, ',', '.') }}
@@ -144,7 +153,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="9" class="text-center py-4 text-muted">
+                                        <td colspan="11" class="text-center py-4 text-muted">
                                             <i class="fas fa-inbox fa-3x mb-2 d-block"></i>
                                             @if (!empty($search) || !empty($categoryId))
                                                 Tidak ditemukan produk dengan kriteria filter tersebut.
