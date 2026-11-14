@@ -2,154 +2,143 @@
 
 @section('title', 'Kategori Produk')
 
-@section('breadcrumb')
-    <li class="breadcrumb-item active">Kategori Produk</li>
-@endsection
-
 @section('content')
-    <div class="row">
-        <div class="col-12">
-            <div class="card card-outline card-primary">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title">Daftar Kategori Produk</h3>
-                    <div class="card-tools ml-auto">
-                        <a href="{{ route('product-categories.create') }}" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus mr-1"></i> Tambah Kategori
-                        </a>
-                    </div>
-                </div>
+<div class="space-y-6">
 
-                <div class="card-body">
-                    <!-- Pencarian -->
-                    <div class="row mb-3">
-                        <div class="col-md-4 ml-auto">
-                            <form action="{{ route('product-categories.index') }}" method="GET">
-                                <div class="input-group input-group-sm">
-                                    <input type="text" name="search" class="form-control"
-                                        placeholder="Cari nama atau deskripsi..." value="{{ $search ?? '' }}">
-                                    <div class="input-group-append">
-                                        <button class="btn btn-default" type="submit">
-                                            <i class="fas fa-search"></i>
-                                        </button>
-                                        @if (!empty($search))
-                                            <a href="{{ route('product-categories.index') }}" class="btn btn-outline-secondary"
-                                                title="Reset">
-                                                <i class="fas fa-times"></i>
-                                            </a>
-                                        @endif
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Tabel Data -->
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover table-striped">
-                            <thead class="thead-light">
-                                <tr class="text-center">
-                                    <th style="width: 60px;">No</th>
-                                    <th>Nama Kategori</th>
-                                    <th>Deskripsi</th>
-                                    <th style="width: 140px;">Jumlah Produk</th>
-                                    <th style="width: 150px;">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($categories as $index => $category)
-                                    <tr>
-                                        <td class="text-center">
-                                            {{ $categories->firstItem() + $index }}
-                                        </td>
-                                        <td class="font-weight-bold text-dark">
-                                            {{ $category->name }}
-                                        </td>
-                                        <td>
-                                            {{ $category->description ?? '-' }}
-                                        </td>
-                                        <td class="text-center">
-                                            <a href="{{ route('products.index', ['category_id' => $category->id]) }}"
-                                                class="badge badge-info px-2 py-1"
-                                                title="Lihat produk di kategori {{ $category->name }}">
-                                                <i class="fas fa-boxes fa-xs mr-1"></i> {{ $category->products_count }} Produk
-                                            </a>
-                                        </td>
-                                        <td class="text-center">
-                                            <div class="btn-group btn-group-sm">
-                                                <a href="{{ route('product-categories.edit', $category) }}"
-                                                    class="btn btn-warning text-white" title="Edit">
-                                                    <i class="fas fa-pencil-alt"></i>
-                                                </a>
-                                                <button type="button" class="btn btn-danger"
-                                                    onclick="deleteCategory({{ $category->id }}, '{{ addslashes($category->name) }}')"
-                                                    title="Hapus">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </div>
-
-                                            <form id="delete-form-{{ $category->id }}"
-                                                action="{{ route('product-categories.destroy', $category) }}" method="POST"
-                                                style="display: none;">
-                                                @csrf
-                                                @method('DELETE')
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="text-center py-4 text-muted">
-                                            <i class="fas fa-inbox fa-3x mb-2 d-block"></i>
-                                            @if (!empty($search))
-                                                Tidak ditemukan kategori dengan kata kunci "<strong>{{ $search }}</strong>".
-                                            @else
-                                                Belum ada data kategori produk.
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Pagination -->
-                    <div class="d-flex justify-content-between align-items-center mt-3">
-                        <div class="text-muted small">
-                            Menampilkan {{ $categories->firstItem() ?? 0 }} sampai {{ $categories->lastItem() ?? 0 }} dari {{ $categories->total() }} kategori
-                        </div>
-                        <div>
-                            {{ $categories->links() }}
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Kategori Produk & Saprotan</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+                Pengelompokan jenis pupuk, pestisida, benih, dan sarana produksi pertanian.
+            </p>
+        </div>
+        <div>
+            <a href="{{ route('product-categories.create') }}"
+               class="inline-flex items-center px-5 py-2.5 rounded-full bg-slate-950 text-white text-xs font-bold hover:bg-slate-800 shadow-sm transition-all hover:scale-[1.02]">
+                <i class="fas fa-plus mr-2 text-lime-400"></i> Tambah Kategori
+            </a>
         </div>
     </div>
+
+    <!-- Main Table Card -->
+    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] space-y-6">
+        
+        <!-- Search Toolbar -->
+        <form action="{{ route('product-categories.index') }}" method="GET" class="flex justify-end">
+            <div class="relative w-full sm:w-72">
+                <input type="text" name="search" value="{{ $search ?? '' }}"
+                       placeholder="Cari nama atau deskripsi..."
+                       class="w-full pl-9 pr-8 py-2 rounded-full text-xs font-medium bg-slate-50 text-slate-900 border border-slate-200 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-all">
+                <span class="absolute left-3.5 top-2.5 text-slate-400 text-xs">
+                    <i class="fas fa-search"></i>
+                </span>
+                @if (!empty($search))
+                    <a href="{{ route('product-categories.index') }}" class="absolute right-3 top-2 text-slate-400 hover:text-slate-600 text-xs" title="Reset">
+                        <i class="fas fa-times"></i>
+                    </a>
+                @endif
+            </div>
+        </form>
+
+        <!-- Table Responsive -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider rounded-2xl">
+                        <th class="py-3 px-4 rounded-l-2xl">No</th>
+                        <th class="py-3 px-4">Nama Kategori</th>
+                        <th class="py-3 px-4">Deskripsi</th>
+                        <th class="py-3 px-4 text-center">Jumlah Produk</th>
+                        <th class="py-3 px-4 text-center rounded-r-2xl">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($categories as $index => $category)
+                        <tr class="hover:bg-slate-50/60 transition-colors">
+                            <td class="py-3.5 px-4 text-xs font-semibold text-slate-400">
+                                {{ $categories->firstItem() + $index }}
+                            </td>
+                            <td class="py-3.5 px-4 font-bold text-slate-900">
+                                <i class="fas fa-tag text-lime-600 mr-2"></i> {{ $category->name }}
+                            </td>
+                            <td class="py-3.5 px-4 text-slate-600 text-xs">
+                                {{ $category->description ?? '-' }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
+                                    {{ $category->products_count }} Produk
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <div class="inline-flex items-center space-x-1.5">
+                                    <a href="{{ route('product-categories.edit', $category) }}"
+                                       class="p-2 rounded-xl text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors" title="Edit">
+                                        <i class="fas fa-pencil-alt text-xs"></i>
+                                    </a>
+                                    <button type="button"
+                                            onclick="deleteCategory({{ $category->id }}, '{{ addslashes($category->name) }}')"
+                                            class="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors" title="Hapus">
+                                        <i class="fas fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+
+                                <form id="delete-form-{{ $category->id }}"
+                                      action="{{ route('product-categories.destroy', $category) }}" method="POST" class="hidden">
+                                    @csrf
+                                    @method('DELETE')
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-12 text-center text-slate-400 text-xs">
+                                <i class="fas fa-tags text-3xl mb-2 text-slate-300 block"></i>
+                                Belum ada data kategori produk.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <span class="text-xs text-slate-400">
+                Menampilkan {{ $categories->firstItem() ?? 0 }} - {{ $categories->lastItem() ?? 0 }} dari {{ $categories->total() }} kategori
+            </span>
+            <div>
+                {{ $categories->links() }}
+            </div>
+        </div>
+
+    </div>
+
+</div>
 @endsection
 
 @push('scripts')
-    <script>
-        function deleteCategory(id, name) {
-            Swal.fire({
-                title: 'Hapus Kategori?',
-                text: `Apakah Anda yakin ingin menghapus kategori "${name}"?`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Ya, Hapus!',
-                cancelButtonText: 'Batal',
-                showClass: {
-                    popup: 'swal2-noanimation'
-                },
-                hideClass: {
-                    popup: ''
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    document.getElementById(`delete-form-${id}`).submit();
-                }
-            });
-        }
-    </script>
+<script>
+    function deleteCategory(id, name) {
+        Swal.fire({
+            title: 'Hapus Kategori?',
+            text: `Yakin ingin menghapus kategori "${name}"?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e11d48',
+            cancelButtonColor: '#94a3b8',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal',
+            customClass: {
+                popup: 'rounded-3xl border border-slate-100 shadow-2xl p-6',
+                confirmButton: 'rounded-full px-5 py-2.5 font-bold',
+                cancelButton: 'rounded-full px-5 py-2.5 font-bold'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('delete-form-' + id).submit();
+            }
+        });
+    }
+</script>
 @endpush
-

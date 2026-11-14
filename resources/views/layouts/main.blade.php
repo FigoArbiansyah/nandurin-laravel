@@ -1,106 +1,75 @@
 <!DOCTYPE html>
-<!--
-This is a starter template page. Use this page to start your new project from
-scratch. This page gets rid of all links and provides the needed markup only.
--->
-<html lang="en">
+<html lang="id" class="h-full">
 
 <head>
     @include('partials.head')
 </head>
 
-<body class="hold-transition sidebar-mini">
-    <div class="wrapper">
+<body class="min-h-full bg-[#F8FAFC] text-slate-800 flex flex-col antialiased selection:bg-lime-400 selection:text-slate-950">
+    
+    <!-- Top Pill Navbar -->
+    @include('partials.navbar')
 
-        <!-- Navbar -->
-        @include('partials.navbar')
-        <!-- /.navbar -->
-
-        <!-- Main Sidebar Container -->
-        @include('partials.sidebar')
-
-        <!-- Content Wrapper. Contains page content -->
-        <div class="content-wrapper">
-            <!-- Content Header (Page header) -->
-            <div class="content-header">
-                <div class="container-fluid">
-                    <div class="row mb-2">
-                        <div class="col-sm-6">
-                            <h1 class="m-0">@yield('title', 'Starter Page')</h1>
-                        </div><!-- /.col -->
-                        <div class="col-sm-6">
-                            <ol class="breadcrumb float-sm-right">
-                                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-                                @yield('breadcrumb')
-                            </ol>
-                        </div><!-- /.col -->
-                    </div><!-- /.row -->
-                </div><!-- /.container-fluid -->
+    <!-- Flash Messages -->
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        @if (session('success'))
+            <div x-data="{ show: true }" x-show="show" x-transition class="mb-6 flex items-center justify-between p-4 rounded-2xl bg-emerald-50 border border-emerald-200/60 text-emerald-900 shadow-sm">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <span class="text-sm font-medium">{{ session('success') }}</span>
+                </div>
+                <button @click="show = false" class="text-emerald-500 hover:text-emerald-700 p-1.5 rounded-lg hover:bg-emerald-100/50 transition-colors">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
             </div>
-            <!-- /.content-header -->
+        @endif
 
-            <!-- Main content -->
-            <div class="content">
-                <div class="container-fluid">
-                    @if (session('success'))
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            <i class="fas fa-check-circle mr-1"></i> {{ session('success') }}
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                    @endif
-
-                    @if (session('error'))
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            <i class="fas fa-exclamation-circle mr-1"></i> {{ session('error') }}
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                    @endif
-
-                    @yield('content')
-                </div><!-- /.container-fluid -->
+        @if (session('error'))
+            <div x-data="{ show: true }" x-show="show" x-transition class="mb-6 flex items-center justify-between p-4 rounded-2xl bg-rose-50 border border-rose-200/60 text-rose-900 shadow-sm">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-rose-500/10 text-rose-600 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <span class="text-sm font-medium">{{ session('error') }}</span>
+                </div>
+                <button @click="show = false" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-100/50 transition-colors">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
             </div>
-            <!-- /.content -->
-        </div>
-        <!-- /.content-wrapper -->
-
-        <!-- Main Footer -->
-        @include('partials.footer')
+        @endif
     </div>
-    <!-- ./wrapper -->
 
-    <!-- REQUIRED SCRIPTS -->
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        @yield('content')
+    </main>
 
-    <!-- jQuery -->
+    <!-- Footer -->
+    @include('partials.footer')
+
+    <!-- Scripts -->
     <script src="{{ asset('plugins/jquery/jquery.min.js') }}"></script>
-    <!-- Bootstrap 4 -->
-    <script src="{{ asset('plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-    <!-- Select2 -->
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
-    <!-- AdminLTE App -->
-    <script src="{{ asset('dist/js/adminlte.min.js') }}"></script>
-    <!-- SweetAlert2 -->
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
+    
     <script>
         function confirmLogout(event) {
-            event.preventDefault();
+            if (event) event.preventDefault();
             Swal.fire({
-                title: 'Konfirmasi Logout',
-                text: 'Apakah Anda yakin ingin keluar dari aplikasi?',
-                icon: 'warning',
+                title: 'Konfirmasi Keluar',
+                text: 'Apakah Anda yakin ingin keluar dari sesi aplikasi Nandurin?',
+                icon: 'question',
                 showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Yoi, Logout',
+                confirmButtonColor: '#0f172a',
+                cancelButtonColor: '#94a3b8',
+                confirmButtonText: 'Ya, Keluar',
                 cancelButtonText: 'Batal',
-                showClass: {
-                    popup: 'swal2-noanimation'
-                },
-                hideClass: {
-                    popup: ''
+                customClass: {
+                    popup: 'rounded-3xl border border-slate-100 shadow-2xl p-6',
+                    confirmButton: 'rounded-full px-5 py-2.5 font-bold',
+                    cancelButton: 'rounded-full px-5 py-2.5 font-bold'
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
@@ -109,6 +78,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
             });
         }
     </script>
+
     @stack('scripts')
 </body>
 

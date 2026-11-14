@@ -2,156 +2,145 @@
 
 @section('title', 'Satuan (UOM)')
 
-@section('breadcrumb')
-    <li class="breadcrumb-item active">Satuan</li>
-@endsection
-
 @section('content')
-    <div class="row">
-        <div class="col-12">
-            <div class="card card-outline card-primary">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title">Daftar Satuan (Units of Measure)</h3>
-                    <div class="card-tools ml-auto">
-                        <a href="{{ route('units-of-measure.create') }}" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus mr-1"></i> Tambah Satuan
-                        </a>
-                    </div>
-                </div>
+<div class="space-y-6">
 
-                <div class="card-body">
-                    <!-- Pencarian -->
-                    <div class="row mb-3">
-                        <div class="col-md-4 ml-auto">
-                            <form action="{{ route('units-of-measure.index') }}" method="GET">
-                                <div class="input-group input-group-sm">
-                                    <input type="text" name="search" class="form-control"
-                                        placeholder="Cari kode atau nama satuan..." value="{{ $search ?? '' }}">
-                                    <div class="input-group-append">
-                                        <button class="btn btn-default" type="submit">
-                                            <i class="fas fa-search"></i>
-                                        </button>
-                                        @if (!empty($search))
-                                            <a href="{{ route('units-of-measure.index') }}" class="btn btn-outline-secondary"
-                                                title="Reset">
-                                                <i class="fas fa-times"></i>
-                                            </a>
-                                        @endif
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Tabel Data -->
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover table-striped">
-                            <thead class="thead-light">
-                                <tr class="text-center">
-                                    <th style="width: 60px;">No</th>
-                                    <th style="width: 140px;">Kode Satuan</th>
-                                    <th>Nama Satuan</th>
-                                    <th style="width: 140px;">Jumlah Produk</th>
-                                    <th style="width: 150px;">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($uoms as $index => $uom)
-                                    <tr>
-                                        <td class="text-center">
-                                            {{ $uoms->firstItem() + $index }}
-                                        </td>
-                                        <td class="text-center">
-                                            <span class="badge badge-secondary px-2 py-1 font-weight-bold">
-                                                {{ $uom->code }}
-                                            </span>
-                                        </td>
-                                        <td class="font-weight-bold text-dark">
-                                            {{ $uom->name }}
-                                        </td>
-                                        <td class="text-center">
-                                            <a href="{{ route('products.index', ['uom_id' => $uom->id]) }}"
-                                                class="badge badge-info px-2 py-1"
-                                                title="Lihat produk dengan satuan {{ $uom->code }}">
-                                                <i class="fas fa-boxes fa-xs mr-1"></i> {{ $uom->products_count }} Produk
-                                            </a>
-                                        </td>
-                                        <td class="text-center">
-                                            <div class="btn-group btn-group-sm">
-                                                <a href="{{ route('units-of-measure.edit', $uom) }}"
-                                                    class="btn btn-warning text-white" title="Edit">
-                                                    <i class="fas fa-pencil-alt"></i>
-                                                </a>
-                                                <button type="button" class="btn btn-danger"
-                                                    onclick="deleteUom({{ $uom->id }}, '{{ addslashes($uom->name) }}')"
-                                                    title="Hapus">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </div>
-
-                                            <form id="delete-form-{{ $uom->id }}"
-                                                action="{{ route('units-of-measure.destroy', $uom) }}" method="POST"
-                                                style="display: none;">
-                                                @csrf
-                                                @method('DELETE')
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="text-center py-4 text-muted">
-                                            <i class="fas fa-inbox fa-3x mb-2 d-block"></i>
-                                            @if (!empty($search))
-                                                Tidak ditemukan satuan dengan kata kunci "<strong>{{ $search }}</strong>".
-                                            @else
-                                                Belum ada data satuan.
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Pagination -->
-                    <div class="d-flex justify-content-between align-items-center mt-3">
-                        <div class="text-muted small">
-                            Menampilkan {{ $uoms->firstItem() ?? 0 }} sampai {{ $uoms->lastItem() ?? 0 }} dari {{ $uoms->total() }} satuan
-                        </div>
-                        <div>
-                            {{ $uoms->links() }}
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Satuan Ukuran (Units of Measure)</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+                Kelola unit satuan kuantitas persediaan perkebunan (Kg, Sak, Liter, Botol, Butir).
+            </p>
+        </div>
+        <div>
+            <a href="{{ route('units-of-measure.create') }}"
+               class="inline-flex items-center px-5 py-2.5 rounded-full bg-slate-950 text-white text-xs font-bold hover:bg-slate-800 shadow-sm transition-all hover:scale-[1.02]">
+                <i class="fas fa-plus mr-2 text-lime-400"></i> Tambah Satuan
+            </a>
         </div>
     </div>
+
+    <!-- Main Table Card -->
+    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] space-y-6">
+        
+        <!-- Search Toolbar -->
+        <form action="{{ route('units-of-measure.index') }}" method="GET" class="flex justify-end">
+            <div class="relative w-full sm:w-72">
+                <input type="text" name="search" value="{{ $search ?? '' }}"
+                       placeholder="Cari kode atau nama satuan..."
+                       class="w-full pl-9 pr-8 py-2 rounded-full text-xs font-medium bg-slate-50 text-slate-900 border border-slate-200 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-all">
+                <span class="absolute left-3.5 top-2.5 text-slate-400 text-xs">
+                    <i class="fas fa-search"></i>
+                </span>
+                @if (!empty($search))
+                    <a href="{{ route('units-of-measure.index') }}" class="absolute right-3 top-2 text-slate-400 hover:text-slate-600 text-xs" title="Reset">
+                        <i class="fas fa-times"></i>
+                    </a>
+                @endif
+            </div>
+        </form>
+
+        <!-- Table Responsive -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider rounded-2xl">
+                        <th class="py-3 px-4 rounded-l-2xl">No</th>
+                        <th class="py-3 px-4">Kode Satuan</th>
+                        <th class="py-3 px-4">Nama Satuan</th>
+                        <th class="py-3 px-4 text-center">Jumlah Produk Terkait</th>
+                        <th class="py-3 px-4 text-center rounded-r-2xl">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($uoms as $index => $uom)
+                        <tr class="hover:bg-slate-50/60 transition-colors">
+                            <td class="py-3.5 px-4 text-xs font-semibold text-slate-400">
+                                {{ $uoms->firstItem() + $index }}
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-slate-100 text-slate-800">
+                                    {{ $uom->code }}
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 font-bold text-slate-900">
+                                {{ $uom->name }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
+                                    {{ $uom->products_count }} Produk
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <div class="inline-flex items-center space-x-1.5">
+                                    <a href="{{ route('units-of-measure.edit', $uom) }}"
+                                       class="p-2 rounded-xl text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors" title="Edit">
+                                        <i class="fas fa-pencil-alt text-xs"></i>
+                                    </a>
+                                    <button type="button"
+                                            onclick="deleteUom({{ $uom->id }}, '{{ addslashes($uom->name) }}')"
+                                            class="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors" title="Hapus">
+                                        <i class="fas fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+
+                                <form id="delete-form-{{ $uom->id }}"
+                                      action="{{ route('units-of-measure.destroy', $uom) }}" method="POST" class="hidden">
+                                    @csrf
+                                    @method('DELETE')
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-12 text-center text-slate-400 text-xs">
+                                <i class="fas fa-balance-scale text-3xl mb-2 text-slate-300 block"></i>
+                                Belum ada data satuan (UOM).
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <span class="text-xs text-slate-400">
+                Menampilkan {{ $uoms->firstItem() ?? 0 }} - {{ $uoms->lastItem() ?? 0 }} dari {{ $uoms->total() }} satuan
+            </span>
+            <div>
+                {{ $uoms->links() }}
+            </div>
+        </div>
+
+    </div>
+
+</div>
 @endsection
 
 @push('scripts')
-    <script>
-        function deleteUom(id, name) {
-            Swal.fire({
-                title: 'Hapus Satuan?',
-                text: `Apakah Anda yakin ingin menghapus satuan "${name}"?`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Ya, Hapus!',
-                cancelButtonText: 'Batal',
-                showClass: {
-                    popup: 'swal2-noanimation'
-                },
-                hideClass: {
-                    popup: ''
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    document.getElementById(`delete-form-${id}`).submit();
-                }
-            });
-        }
-    </script>
+<script>
+    function deleteUom(id, name) {
+        Swal.fire({
+            title: 'Hapus Satuan?',
+            text: `Yakin ingin menghapus satuan "${name}"?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e11d48',
+            cancelButtonColor: '#94a3b8',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal',
+            customClass: {
+                popup: 'rounded-3xl border border-slate-100 shadow-2xl p-6',
+                confirmButton: 'rounded-full px-5 py-2.5 font-bold',
+                cancelButton: 'rounded-full px-5 py-2.5 font-bold'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('delete-form-' + id).submit();
+            }
+        });
+    }
+</script>
 @endpush
-

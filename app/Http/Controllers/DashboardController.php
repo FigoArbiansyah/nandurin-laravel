@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Block;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\StockIn;
 use App\Models\StockOut;
 use App\Models\Supplier;
@@ -50,6 +51,23 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        // Sebaran Nilai Persediaan per Kategori
+        $categoryBreakdown = ProductCategory::with('products')->get()->map(function ($cat) {
+            $totalVal = $cat->products->sum(function ($p) {
+                return (float) $p->current_stock * (float) $p->cost_price;
+            });
+            return [
+                'name' => $cat->name,
+                'total_val' => $totalVal,
+                'count' => $cat->products->count(),
+            ];
+        })->sortByDesc('total_val')->values();
+
+        // Featured Item (Produk Unggulan / Stok Tertinggi)
+        $featuredProduct = Product::with(['category', 'uom'])
+            ->orderByDesc('current_stock')
+            ->first();
+
         return view('pages.dashboard.index', compact(
             'totalProducts',
             'totalSuppliers',
@@ -60,7 +78,9 @@ class DashboardController extends Controller
             'lowStockProducts',
             'totalLowStockCount',
             'recentStockIns',
-            'recentStockOuts'
+            'recentStockOuts',
+            'categoryBreakdown',
+            'featuredProduct'
         ));
     }
 }
