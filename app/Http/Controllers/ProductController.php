@@ -18,6 +18,7 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $search = $request->query('search');
+        $escapedSearch = $search ? $this->escapeLike($search) : null;
         $categoryId = $request->query('category_id');
         $uomId = $request->query('uom_id');
 
@@ -27,16 +28,16 @@ class ProductController extends Controller
         $products = Product::query()
             ->with(['category', 'uom', 'uomConversions.uom'])
             ->withCount('uomConversions')
-            ->when($search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('sku', 'like', "%{$search}%")
-                        ->orWhereHas('category', function ($cq) use ($search) {
-                            $cq->where('name', 'like', "%{$search}%");
+            ->when($escapedSearch, function ($query, $escapedSearch) {
+                $query->where(function ($q) use ($escapedSearch) {
+                    $q->where('name', 'like', "%{$escapedSearch}%")
+                        ->orWhere('sku', 'like', "%{$escapedSearch}%")
+                        ->orWhereHas('category', function ($cq) use ($escapedSearch) {
+                            $cq->where('name', 'like', "%{$escapedSearch}%");
                         })
-                        ->orWhereHas('uom', function ($uq) use ($search) {
-                            $uq->where('code', 'like', "%{$search}%")
-                                ->orWhere('name', 'like', "%{$search}%");
+                        ->orWhereHas('uom', function ($uq) use ($escapedSearch) {
+                            $uq->where('code', 'like', "%{$escapedSearch}%")
+                                ->orWhere('name', 'like', "%{$escapedSearch}%");
                         });
                 });
             })
@@ -114,10 +115,18 @@ class ProductController extends Controller
     {
         $validated = $this->validateProductRequest($request, $product);
 
-        if ($product->hasStockTransactions() && (int) $validated['uom_id'] !== (int) $product->uom_id) {
-            throw ValidationException::withMessages([
-                'uom_id' => 'Satuan dasar tidak dapat diubah karena produk sudah memiliki riwayat transaksi stok.',
-            ]);
+        if ($product->hasStockTransactions()) {
+            if ((int) $validated['uom_id'] !== (int) $product->uom_id) {
+                throw ValidationException::withMessages([
+                    'uom_id' => 'Satuan dasar tidak dapat diubah karena produk sudah memiliki riwayat transaksi stok.',
+                ]);
+            }
+
+            if (abs((float) $validated['current_stock'] - (float) $product->current_stock) > 0.00001) {
+                throw ValidationException::withMessages([
+                    'current_stock' => 'Stok saat ini tidak dapat diubah langsung karena produk sudah memiliki riwayat transaksi stok. Gunakan transaksi stok atau penyesuaian stok.',
+                ]);
+            }
         }
 
         $validated['cost_price'] = $validated['cost_price'] ?? $product->cost_price;
@@ -139,6 +148,12 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
+        if ($product->hasStockTransactions()) {
+            return redirect()
+                ->route('products.index')
+                ->with('error', 'Produk tidak dapat dihapus karena sudah memiliki riwayat transaksi stok.');
+        }
+
         $product->delete();
 
         return redirect()
@@ -154,11 +169,23 @@ class ProductController extends Controller
     private function validateProductRequest(Request $request, ?Product $product = null): array
     {
         $filteredConversions = collect($request->input('uom_conversions', []))
-            ->filter(fn ($row): bool => is_array($row) && (! empty($row['uom_id']) || ! empty($row['conversion_factor'])))
+            ->filter(function ($row): bool {
+                if (! is_array($row)) {
+                    return false;
+                }
+
+                $hasUom = isset($row['uom_id']) && $row['uom_id'] !== '' && $row['uom_id'] !== null;
+                $hasFactor = isset($row['conversion_factor']) && $row['conversion_factor'] !== '' && $row['conversion_factor'] !== null;
+
+                return $hasUom || $hasFactor;
+            })
             ->values()
             ->all();
 
-        $request->merge(['uom_conversions' => $filteredConversions]);
+        $request->merge([
+            'sku' => strtoupper(trim((string) $request->input('sku'))),
+            'uom_conversions' => $filteredConversions,
+        ]);
 
         $skuUniqueRule = Rule::unique('products', 'sku');
         if ($product) {

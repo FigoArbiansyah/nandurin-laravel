@@ -14,12 +14,13 @@ class ProductCategoryController extends Controller
     public function index(Request $request)
     {
         $search = $request->query('search');
+        $escapedSearch = $search ? $this->escapeLike($search) : null;
 
         $categories = ProductCategory::query()
             ->withCount('products')
-            ->when($search, function ($query, $search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
+            ->when($escapedSearch, function ($query, $escapedSearch) {
+                $query->where('name', 'like', "%{$escapedSearch}%")
+                    ->orWhere('description', 'like', "%{$escapedSearch}%");
             })
             ->latest('id')
             ->paginate(10)

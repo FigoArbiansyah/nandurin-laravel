@@ -19,7 +19,7 @@
 
     <!-- Form Card -->
     <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80">
-        <form action="{{ route('units-of-measure.update', $unitOfMeasure) }}" method="POST" class="space-y-6">
+        <form action="{{ route('units-of-measure.update', $uom) }}" method="POST" class="space-y-6">
             @csrf
             @method('PUT')
 
@@ -28,7 +28,7 @@
                 <label for="code" class="text-xs font-bold text-slate-700 mb-1.5 block">
                     Kode Satuan <span class="text-rose-500">*</span>
                 </label>
-                <input type="text" name="code" id="code" value="{{ old('code', $unitOfMeasure->code) }}" required
+                <input type="text" name="code" id="code" value="{{ old('code', $uom->code) }}" required
                        class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border @error('code') border-rose-300 @else border-slate-200 @enderror text-sm font-semibold text-slate-900 uppercase focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
                 @error('code')
                     <p class="text-xs text-rose-600 mt-1.5 font-medium">{{ $message }}</p>
@@ -40,7 +40,7 @@
                 <label for="name" class="text-xs font-bold text-slate-700 mb-1.5 block">
                     Nama Satuan Lengkap <span class="text-rose-500">*</span>
                 </label>
-                <input type="text" name="name" id="name" value="{{ old('name', $unitOfMeasure->name) }}" required
+                <input type="text" name="name" id="name" value="{{ old('name', $uom->name) }}" required
                        class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border @error('name') border-rose-300 @else border-slate-200 @enderror text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
                 @error('name')
                     <p class="text-xs text-rose-600 mt-1.5 font-medium">{{ $message }}</p>

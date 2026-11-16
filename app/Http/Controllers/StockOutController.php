@@ -12,33 +12,40 @@ use Illuminate\Validation\ValidationException;
 
 class StockOutController extends Controller
 {
+    private const MAX_STOCK_DECIMAL = 9999999999.9999;
+
+    private const MAX_MONEY_DECIMAL = 9999999999999.99;
+
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
         $search = $request->query('search');
+        $escapedSearch = $search ? $this->escapeLike($search) : null;
         $blockId = $request->query('block_id');
-        $startDate = $request->query('start_date');
-        $endDate = $request->query('end_date');
+        $dateRange = $this->parseDateRange($request);
+        $startDate = $dateRange['start_date'];
+        $endDate = $dateRange['end_date'];
 
         $blocks = Block::orderBy('name')->get();
 
         $stockOuts = StockOut::query()
             ->with(['block', 'user', 'details.product.uom', 'details.uom'])
             ->withCount('details')
-            ->when($search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('doc_no', 'like', "%{$search}%")
-                        ->orWhere('purpose', 'like', "%{$search}%")
-                        ->orWhere('notes', 'like', "%{$search}%")
-                        ->orWhereHas('block', function ($bq) use ($search) {
-                            $bq->where('name', 'like', "%{$search}%")
-                                ->orWhere('division', 'like', "%{$search}%");
+            ->when($dateRange['invalid'], fn ($query) => $query->whereRaw('1 = 0'))
+            ->when($escapedSearch, function ($query, $escapedSearch) {
+                $query->where(function ($q) use ($escapedSearch) {
+                    $q->where('doc_no', 'like', "%{$escapedSearch}%")
+                        ->orWhere('purpose', 'like', "%{$escapedSearch}%")
+                        ->orWhere('notes', 'like', "%{$escapedSearch}%")
+                        ->orWhereHas('block', function ($bq) use ($escapedSearch) {
+                            $bq->where('name', 'like', "%{$escapedSearch}%")
+                                ->orWhere('division', 'like', "%{$escapedSearch}%");
                         })
-                        ->orWhereHas('details.product', function ($pq) use ($search) {
-                            $pq->where('name', 'like', "%{$search}%")
-                                ->orWhere('sku', 'like', "%{$search}%");
+                        ->orWhereHas('details.product', function ($pq) use ($escapedSearch) {
+                            $pq->where('name', 'like', "%{$escapedSearch}%")
+                                ->orWhere('sku', 'like', "%{$escapedSearch}%");
                         });
                 });
             })
@@ -72,18 +79,7 @@ class StockOutController extends Controller
             ->append('available_uoms');
 
         // Generate nomor dokumen default OUT-YYYYMM-XXXX
-        $prefix = 'OUT-'.date('Ym').'-';
-        $lastDoc = StockOut::where('doc_no', 'like', "{$prefix}%")
-            ->orderByDesc('id')
-            ->value('doc_no');
-
-        if ($lastDoc) {
-            $lastNumber = (int) substr($lastDoc, strlen($prefix));
-            $nextNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
-        } else {
-            $nextNumber = '0001';
-        }
-        $defaultDocNo = $prefix.$nextNumber;
+        $defaultDocNo = $this->generateNextDocNo(StockOut::class, 'OUT-'.date('Ym').'-');
 
         return view('pages.stock-out.create', compact('blocks', 'products', 'defaultDocNo'));
     }
@@ -93,6 +89,10 @@ class StockOutController extends Controller
      */
     public function store(Request $request)
     {
+        $request->merge([
+            'doc_no' => trim((string) $request->input('doc_no')),
+        ]);
+
         $validated = $request->validate([
             'doc_no' => ['required', 'string', 'max:50', 'unique:stock_outs,doc_no'],
             'block_id' => ['required', 'exists:blocks,id'],
@@ -132,11 +132,34 @@ class StockOutController extends Controller
 
                 $qty = (float) $item['qty'];
                 $baseQty = round($qty * $factor, 4);
-                $baseTotalsByProduct[$productId] = ($baseTotalsByProduct[$productId] ?? 0) + $baseQty;
+                if ($baseQty <= 0) {
+                    throw ValidationException::withMessages([
+                        'items' => ["Hasil konversi kuantitas untuk produk '{$product->name}' terlalu kecil (0 pada satuan dasar)."],
+                    ]);
+                }
+
+                if ($baseQty > self::MAX_STOCK_DECIMAL) {
+                    throw ValidationException::withMessages([
+                        'items' => ["Kuantitas hasil konversi untuk produk '{$product->name}' melebihi batas maksimum."],
+                    ]);
+                }
+
+                $baseTotalsByProduct[$productId] = round(($baseTotalsByProduct[$productId] ?? 0) + $baseQty, 4);
 
                 $unitCost = round((float) $product->cost_price * $factor, 2);
                 $subtotalCost = round($baseQty * (float) $product->cost_price, 2);
-                $totalCost += $subtotalCost;
+                if ($unitCost > self::MAX_MONEY_DECIMAL || $subtotalCost > self::MAX_MONEY_DECIMAL) {
+                    throw ValidationException::withMessages([
+                        'items' => ["Nilai biaya HPP untuk produk '{$product->name}' melebihi batas maksimum sistem."],
+                    ]);
+                }
+
+                $totalCost = round($totalCost + $subtotalCost, 2);
+                if ($totalCost > self::MAX_MONEY_DECIMAL) {
+                    throw ValidationException::withMessages([
+                        'items' => ['Total biaya pengeluaran melebihi batas maksimum sistem.'],
+                    ]);
+                }
 
                 $detailsData[] = [
                     'product_id' => $productId,
@@ -152,7 +175,7 @@ class StockOutController extends Controller
             // Validasi total pemakaian dalam satuan dasar mencukupi
             foreach ($baseTotalsByProduct as $productId => $totalBaseQty) {
                 $product = $lockedProducts[$productId];
-                if ((float) $product->current_stock < $totalBaseQty) {
+                if (round((float) $product->current_stock, 4) < round($totalBaseQty, 4)) {
                     $baseCode = $product->uom?->code ?? '';
                     throw ValidationException::withMessages([
                         'items' => ["Stok untuk produk '{$product->name}' tidak mencukupi! Tersedia: {$product->current_stock} {$baseCode}, diminta: {$totalBaseQty} {$baseCode}."],
@@ -224,13 +247,35 @@ class StockOutController extends Controller
     public function destroy(StockOut $stockOut)
     {
         DB::transaction(function () use ($stockOut) {
-            // Kembalikan stok produk dalam satuan dasar (base_qty)
+            $stockOut->load('details');
+
+            $rollbackByProduct = [];
             foreach ($stockOut->details as $detail) {
                 $rollbackQty = (float) $detail->base_qty > 0 ? (float) $detail->base_qty : (float) $detail->qty;
-                Product::where('id', $detail->product_id)->increment('current_stock', $rollbackQty);
+                $rollbackByProduct[$detail->product_id] = round(($rollbackByProduct[$detail->product_id] ?? 0) + $rollbackQty, 4);
             }
 
-            // Hapus detail dan header
+            ksort($rollbackByProduct);
+
+            $lockedProducts = Product::query()
+                ->whereKey(array_keys($rollbackByProduct))
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            foreach ($rollbackByProduct as $productId => $rollbackQty) {
+                $product = $lockedProducts->get($productId);
+                if (! $product) {
+                    continue;
+                }
+
+                $product->current_stock = min(
+                    self::MAX_STOCK_DECIMAL,
+                    round((float) $product->current_stock + $rollbackQty, 4),
+                );
+                $product->save();
+            }
+
             $stockOut->delete();
         });
 

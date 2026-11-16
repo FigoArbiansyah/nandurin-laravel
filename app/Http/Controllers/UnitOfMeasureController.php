@@ -14,12 +14,13 @@ class UnitOfMeasureController extends Controller
     public function index(Request $request)
     {
         $search = $request->query('search');
+        $escapedSearch = $search ? $this->escapeLike($search) : null;
 
         $uoms = UnitOfMeasure::query()
             ->withCount('products')
-            ->when($search, function ($query, $search) {
-                $query->where('code', 'like', "%{$search}%")
-                    ->orWhere('name', 'like', "%{$search}%");
+            ->when($escapedSearch, function ($query, $escapedSearch) {
+                $query->where('code', 'like', "%{$escapedSearch}%")
+                    ->orWhere('name', 'like', "%{$escapedSearch}%");
             })
             ->latest('id')
             ->paginate(10)
@@ -41,12 +42,14 @@ class UnitOfMeasureController extends Controller
      */
     public function store(Request $request)
     {
+        $request->merge([
+            'code' => strtoupper(trim((string) $request->input('code'))),
+        ]);
+
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:20', 'unique:units_of_measure,code'],
             'name' => ['required', 'string', 'max:255'],
         ]);
-
-        $validated['code'] = strtoupper(trim($validated['code']));
 
         UnitOfMeasure::create($validated);
 
@@ -76,6 +79,10 @@ class UnitOfMeasureController extends Controller
      */
     public function update(Request $request, UnitOfMeasure $unitsOfMeasure)
     {
+        $request->merge([
+            'code' => strtoupper(trim((string) $request->input('code'))),
+        ]);
+
         $validated = $request->validate([
             'code' => [
                 'required',
@@ -85,8 +92,6 @@ class UnitOfMeasureController extends Controller
             ],
             'name' => ['required', 'string', 'max:255'],
         ]);
-
-        $validated['code'] = strtoupper(trim($validated['code']));
 
         $unitsOfMeasure->update($validated);
 

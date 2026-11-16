@@ -155,11 +155,22 @@
 
     <!-- Script to disable submit button -->
     <script>
-        document.getElementById('login-form').addEventListener('submit', function() {
-            const btn = document.getElementById('btn-login');
-            btn.disabled = true;
-            btn.classList.add('opacity-75', 'cursor-not-allowed');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i><span>Memproses...</span>';
+        const loginForm = document.getElementById('login-form');
+        const loginBtn = document.getElementById('btn-login');
+        const defaultBtnHtml = loginBtn.innerHTML;
+
+        loginForm.addEventListener('submit', function() {
+            loginBtn.disabled = true;
+            loginBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i><span>Memproses...</span>';
+        });
+
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted || loginBtn.disabled) {
+                loginBtn.disabled = false;
+                loginBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                loginBtn.innerHTML = defaultBtnHtml;
+            }
         });
     </script>
 </body>

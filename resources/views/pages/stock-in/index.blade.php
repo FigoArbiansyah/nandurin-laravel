@@ -110,7 +110,19 @@
                                 </span>
                             </td>
                             <td class="py-3 px-3.5 text-right font-extrabold text-emerald-700">
-                                +{{ number_format($item->details->sum('qty'), 2, ',', '.') }}
+                                @php
+                                    $qtyByUom = $item->details
+                                        ->groupBy(fn ($d) => $d->uom?->code ?? $d->product?->uom?->code ?? '-')
+                                        ->map(fn ($group) => $group->sum('qty'));
+                                @endphp
+                                <div class="space-y-0.5">
+                                    @foreach ($qtyByUom->take(2) as $uomCode => $uomSum)
+                                        <div>+{{ number_format($uomSum, 2, ',', '.') }} <span class="text-[11px] font-semibold text-emerald-600/80">{{ $uomCode }}</span></div>
+                                    @endforeach
+                                    @if ($qtyByUom->count() > 2)
+                                        <div class="text-[10px] font-semibold text-slate-400">+{{ $qtyByUom->count() - 2 }} satuan lain</div>
+                                    @endif
+                                </div>
                             </td>
                             <td class="py-3 px-3.5 text-right font-extrabold text-slate-900">
                                 Rp {{ number_format($item->total_amount, 0, ',', '.') }}

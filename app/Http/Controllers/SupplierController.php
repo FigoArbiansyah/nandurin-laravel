@@ -13,12 +13,13 @@ class SupplierController extends Controller
     public function index(Request $request)
     {
         $search = $request->query('search');
+        $escapedSearch = $search ? $this->escapeLike($search) : null;
 
         $suppliers = Supplier::query()
-            ->when($search, function ($query, $search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhere('address', 'like', "%{$search}%");
+            ->when($escapedSearch, function ($query, $escapedSearch) {
+                $query->where('name', 'like', "%{$escapedSearch}%")
+                    ->orWhere('phone', 'like', "%{$escapedSearch}%")
+                    ->orWhere('address', 'like', "%{$escapedSearch}%");
             })
             ->latest('id')
             ->paginate(10)
@@ -40,11 +41,7 @@ class SupplierController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'address' => ['nullable', 'string'],
-        ]);
+        $validated = $this->validateSupplier($request);
 
         Supplier::create($validated);
 
@@ -74,11 +71,7 @@ class SupplierController extends Controller
      */
     public function update(Request $request, Supplier $supplier)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'address' => ['nullable', 'string'],
-        ]);
+        $validated = $this->validateSupplier($request);
 
         $supplier->update($validated);
 
@@ -92,10 +85,36 @@ class SupplierController extends Controller
      */
     public function destroy(Supplier $supplier)
     {
+        if ($supplier->stockIns()->exists()) {
+            return redirect()
+                ->route('suppliers.index')
+                ->with('error', 'Supplier tidak dapat dihapus karena masih memiliki riwayat transaksi stok masuk.');
+        }
+
         $supplier->delete();
 
         return redirect()
             ->route('suppliers.index')
             ->with('success', 'Supplier berhasil dihapus.');
+    }
+
+    /**
+     * Validate supplier fields.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateSupplier(Request $request): array
+    {
+        if ($request->filled('phone')) {
+            $request->merge(['phone' => trim((string) $request->input('phone'))]);
+        }
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s().]+$/'],
+            'address' => ['nullable', 'string'],
+        ], [
+            'phone.regex' => 'Format nomor telepon hanya boleh berisi angka, spasi, dan simbol +, -, (, ).',
+        ]);
     }
 }

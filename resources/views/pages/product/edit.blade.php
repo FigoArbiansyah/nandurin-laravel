@@ -105,11 +105,20 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
                 <!-- Stok Saat Ini -->
                 <div>
-                    <label for="current_stock" class="text-xs font-bold text-slate-700 mb-1.5 block">
+                    <label for="{{ $hasStockTransactions ? 'current_stock_display' : 'current_stock' }}" class="text-xs font-bold text-slate-700 mb-1.5 block">
                         Stok Saat Ini <span class="text-rose-500">*</span>
                     </label>
-                    <input type="number" step="0.0001" min="0" name="current_stock" id="current_stock" value="{{ old('current_stock', $product->current_stock) }}" required
-                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border @error('current_stock') border-rose-300 @else border-slate-200 @enderror text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
+                    @if ($hasStockTransactions)
+                        <input type="hidden" name="current_stock" id="current_stock" value="{{ $product->current_stock }}">
+                        <input type="number" step="0.0001" id="current_stock_display" value="{{ $product->current_stock }}" disabled
+                               class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-semibold text-slate-500 cursor-not-allowed">
+                        <p class="text-[11px] text-amber-600 mt-1 font-medium">
+                            <i class="fas fa-lock mr-1"></i> Stok terkunci karena sudah memiliki riwayat transaksi.
+                        </p>
+                    @else
+                        <input type="number" step="0.0001" min="0" name="current_stock" id="current_stock" value="{{ old('current_stock', $product->current_stock) }}" required
+                               class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border @error('current_stock') border-rose-300 bg-rose-50/30 @else border-slate-200 @enderror text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900 transition-colors">
+                    @endif
                     @error('current_stock')
                         <p class="text-xs text-rose-600 mt-1.5 font-medium">{{ $message }}</p>
                     @enderror
